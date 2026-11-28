@@ -17,8 +17,12 @@ Latest APK (auto-built by GitHub Actions on every push):
 Install the APK directly on your phone (allow "Install unknown apps" for
 your browser/files app). Requires Android 8.0+ (API 26+).
 
-The release APK is signed with the debug key so it installs straight from CI
-without a keystore secret — convenient for testing, not for Play Store upload.
+Current version: **1.1.0**. Builds are signed with a committed, throw-away
+keystore (`android/keystore/squoosh.p12`), so every future CI build installs
+as an update over the previous one. If you installed 1.0.0, uninstall it once —
+that build was signed with an ephemeral key.
+
+Not for Play Store upload; a store release needs a private upload key.
 
 ## Features
 
@@ -41,6 +45,34 @@ Parity with the Squoosh web app:
 | Save / download | Save to gallery (Pictures/Squoosh) + share sheet |
 | JPEG XL, WebP v2 | Decode-only (no public Android encoder; web ships WASM codecs) |
 
+## Using it
+
+The screen is a numbered list, so nothing is hidden:
+
+1. **Format** — full-width rows with a one-line description of each format
+   (WebP is marked *Recommended*; formats your device can't encode are greyed
+   out with the reason).
+2. **Quality** — Smaller / Balanced / Best presets plus a slider that explains
+   what the value means.
+3. **Size** — resize with an aspect-locked width field, 50%/25% shortcuts, and
+   a choice of resampling method.
+4. **Rotation** — None / 90° / 180° / 270°.
+5. **Colours** — optional palette reduction with dithering.
+
+A summary line above **Compress** tells you exactly what you'll get
+(`WebP · quality 75 · 1200×896 → sample-photo.webp`). After compressing, the
+result card shows before/after sizes, savings, dimensions and timing, with
+**Save to gallery** and **Share** buttons.
+
+Gestures: scroll anywhere including over the image; the compare divider only
+captures touches that start on its round handle, so system back-swipe and
+gesture navigation keep working. Edge-to-edge layout with safe-area insets and
+predictive back are enabled.
+
+Bulk lives at the bottom of the same screen: it says how many images it will
+process with the settings above, shows per-file progress, and offers
+**Export ZIP**, **Save all** and **Share ZIP**.
+
 QoL extras the web app doesn't have:
 
 - **Bulk mode**: multi-select images, apply one set of settings to all
@@ -48,9 +80,16 @@ QoL extras the web app doesn't have:
 - **Export all as ZIP** (save to a file or share), or save all to gallery.
 - **Presets**: Web, Smallest, Photo, AVIF, Lossless (WebP/PNG).
 - **Quick resize**: 50% / 25% / Original buttons, fit (center-crop) mode.
-- **Sample image**: try the app without picking a file.
+- **Sample photo**: a bundled 1200×896 landscape JPEG to try the app without
+  picking a file (the original size is real, so savings are honest).
 - **EXIF orientation** auto-applied; large photos are downsampled on decode
   to avoid OOM; dark/light theme follows the system.
+
+## Fully offline
+
+`AndroidManifest.xml` explicitly removes the `INTERNET` permission
+(`tools:node="remove"`), so no dependency can re-add it — the app physically
+cannot reach the network. There is no analytics, no crash reporting and no ads.
 
 ## How it stays small and fast
 
@@ -85,6 +124,8 @@ android/app/src/main/java/app/squoosh/android/
   Codecs.kt        — pure-Kotlin QOI + GIF89a codecs
   Formats.kt       — formats, settings, presets
   Save.kt          — MediaStore save, share sheet, ZIP export
+assets/sample_photo.jpg — bundled sample photo
+keystore/squoosh.p12    — throw-away signing key for sideloadable updates
 ```
 
 ## Roadmap

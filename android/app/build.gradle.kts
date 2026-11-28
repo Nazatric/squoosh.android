@@ -12,16 +12,27 @@ android {
         applicationId = "app.squoosh.android"
         minSdk = 26
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.1.0"
         resourceConfigurations += listOf("en")
+    }
+
+    signingConfigs {
+        // A committed, throw-away keystore so every CI build is signed with the
+        // same key: sideloaded updates install over the previous APK. Not for
+        // Play Store distribution (that needs a private upload key).
+        create("stable") {
+            storeFile = rootProject.file("keystore/squoosh.p12")
+            storePassword = "squoosh"
+            keyAlias = "squoosh"
+            keyPassword = "squoosh"
+            storeType = "PKCS12"
+        }
     }
 
     buildTypes {
         release {
-            // Signed with the debug key so the APK is directly installable
-            // from CI without managing a keystore secret.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("stable")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
