@@ -335,7 +335,7 @@ fun SettingsScreen(
                 AboutRow("Version", BuildConfig.VERSION_NAME)
                 AboutRow(
                     "Formats",
-                    OutputFormat.availableLabels(),
+                    availableFormatsNote(),
                 )
                 AboutRow(
                     "Image editing",
@@ -494,7 +494,7 @@ private fun ChoicePill(
 }
 
 /** Formats this device can produce, with the ones it cannot named honestly. */
-private fun OutputFormat.availableLabels(): String {
+private fun availableFormatsNote(): String {
     val ready = OutputFormat.entries.filter { it.isAvailable() }.map { it.shortName() }
     val missing = OutputFormat.entries.filterNot { it.isAvailable() }
     val base = ready.joinToString(" · ")
