@@ -17,7 +17,7 @@ Latest APK (auto-built by GitHub Actions on every push):
 Install the APK directly on your phone (allow "Install unknown apps" for
 your browser/files app). Requires Android 8.0+ (API 26+).
 
-Current version: **1.1.0**. Builds are signed with a committed, throw-away
+Current version: **1.2.0**. Builds are signed with a committed, throw-away
 keystore (`android/keystore/squoosh.p12`), so every future CI build installs
 as an update over the previous one. If you installed 1.0.0, uninstall it once —
 that build was signed with an ephemeral key.
@@ -47,31 +47,33 @@ Parity with the Squoosh web app:
 
 ## Using it
 
-The screen is a numbered list, so nothing is hidden:
+Two screens, so navigation behaves the way Android users expect:
 
-1. **Format** — full-width rows with a one-line description of each format
-   (WebP is marked *Recommended*; formats your device can't encode are greyed
-   out with the reason).
-2. **Quality** — Smaller / Balanced / Best presets plus a slider that explains
-   what the value means.
-3. **Size** — resize with an aspect-locked width field, 50%/25% shortcuts, and
-   a choice of resampling method.
-4. **Rotation** — None / 90° / 180° / 270°.
-5. **Colours** — optional palette reduction with dithering.
+**Library** — a grid of everything you loaded.
+- Big tonal card at the top summarising the current output (`WebP · q75`), tap
+  it to open the settings sheet.
+- Primary **Compress all N** button, which becomes a live progress bar and
+  then a large `−68%` saving figure for the whole set.
+- Each tile shows its own result once compressed (`−77%`, new size vs old).
+- Extended FAB to add more images; export row for *Save all*, *ZIP* and *Share*.
 
-A summary line above **Compress** tells you exactly what you'll get
-(`WebP · quality 75 · 1200×896 → sample-photo.webp`). After compressing, the
-result card shows before/after sizes, savings, dimensions and timing, with
-**Save to gallery** and **Share** buttons.
+**Editor** — tap any tile to open it.
+- Full-height before/after slider: drag the round handle, and everything else
+  scrolls or triggers system gestures normally.
+- `←` in the app bar, the system back gesture and the back button all return to
+  the library (`BackHandler`), they no longer drop you out of the app.
+- `‹ ›` arrows flip between images, each keeping its own compressed result, so
+  before/after works for every image in a batch, not just one.
+- Bottom panel: before → after sizes, the `−77%` figure in display type, the
+  Compress button and Save/Share.
 
-Gestures: scroll anywhere including over the image; the compare divider only
-captures touches that start on its round handle, so system back-swipe and
-gesture navigation keep working. Edge-to-edge layout with safe-area insets and
-predictive back are enabled.
+**Settings** open in a Material 3 modal bottom sheet: presets, format rows with
+descriptions, a Smaller/Balanced/Best segmented control plus slider, resize with
+aspect-locked fields, rotation segmented control and palette reduction.
 
-Bulk lives at the bottom of the same screen: it says how many images it will
-process with the settings above, shows per-file progress, and offers
-**Export ZIP**, **Save all** and **Share ZIP**.
+Design follows the Material 3 Expressive direction: tonal surface scale, 28 dp
+card shapes, pill buttons, emphasized display type for the numbers that matter,
+contained cards instead of paragraphs of text, and rich iconography.
 
 QoL extras the web app doesn't have:
 
@@ -80,8 +82,9 @@ QoL extras the web app doesn't have:
 - **Export all as ZIP** (save to a file or share), or save all to gallery.
 - **Presets**: Web, Smallest, Photo, AVIF, Lossless (WebP/PNG).
 - **Quick resize**: 50% / 25% / Original buttons, fit (center-crop) mode.
-- **Sample photo**: a bundled 1200×896 landscape JPEG to try the app without
-  picking a file (the original size is real, so savings are honest).
+- **Sample images**: the three demo images that ship with squoosh.app — the red
+  panda photo, the artwork and a device screenshot — bundled so you can try the
+  app (and bulk mode) without picking a file.
 - **EXIF orientation** auto-applied; large photos are downsampled on decode
   to avoid OOM; dark/light theme follows the system.
 
@@ -123,8 +126,14 @@ android/app/src/main/java/app/squoosh/android/
   Engine.kt        — decode/resize/rotate/quantize/encode pipeline
   Codecs.kt        — pure-Kotlin QOI + GIF89a codecs
   Formats.kt       — formats, settings, presets
-  Save.kt          — MediaStore save, share sheet, ZIP export
-assets/sample_photo.jpg — bundled sample photo
+  App.kt           — root shell: navigation, file pickers, snackbars
+  HomeScreen.kt    — library grid, savings summary, export row
+  EditorScreen.kt  — before/after editor with prev/next
+  SettingsSheet.kt — bottom sheet with all encode options
+  CompareView.kt   — letterboxed comparison slider (handle-only drags)
+  Components.kt    — shared small composables
+  Theme.kt         — Material 3 color/shape/type (expressive treatment)
+assets/sample_*.jpg|png — the squoosh.app demo images
 keystore/squoosh.p12    — throw-away signing key for sideloadable updates
 ```
 
