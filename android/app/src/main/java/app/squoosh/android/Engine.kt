@@ -176,8 +176,12 @@ object Engine {
     fun applyPipeline(source: Bitmap, settings: EncodeSettings): Bitmap {
         var bmp = source
         if (settings.rotateDeg != 0) bmp = rotate(bmp, settings.rotateDeg)
-        if (settings.resizeEnabled && settings.resizeWidth > 0 && settings.resizeHeight > 0) {
-            bmp = resize(bmp, settings.resizeWidth, settings.resizeHeight, settings.resizeMethod, settings.fitContain)
+        if (settings.resizeEnabled) {
+            val targetW = settings.targetWidth(bmp.width)
+            val targetH = settings.targetHeight(bmp.height)
+            if (targetW > 0 && targetH > 0 && (targetW != bmp.width || targetH != bmp.height)) {
+                bmp = resize(bmp, targetW, targetH, settings.resizeMethod, settings.fitContain)
+            }
         }
         if (settings.quantizeEnabled) {
             bmp = quantize(bmp, settings.quantizeColors.coerceIn(2, 256), settings.dither)

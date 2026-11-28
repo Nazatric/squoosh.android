@@ -197,74 +197,115 @@ fun SettingsSheet(
             HorizontalDivider()
             SectionTitle("Resize")
             ToggleRow(
-                title = "Change the dimensions",
-                subtitle = if (settings.resizeEnabled && settings.resizeWidth > 0) {
-                    "${settings.resizeWidth}×${settings.resizeHeight}"
-                } else {
-                    if (imageWidth > 0) "Keeping ${imageWidth}×${imageHeight}" else "Keeping the original size"
+                title = "Resize",
+                subtitle = when {
+                    !settings.resizeEnabled ->
+                        if (imageWidth > 0) "Off · keeping ${imageWidth}×${imageHeight}" else "Off"
+
+                    settings.resizeByPercent -> "Scaling to ${settings.resizePercent}% of the original"
+                    else -> "Scaling to exactly ${settings.resizeWidth}×${settings.resizeHeight}"
                 },
                 checked = settings.resizeEnabled,
-                onCheckedChange = { enabled ->
-                    onChange(
-                        if (enabled && settings.resizeWidth <= 0) {
-                            settings.copy(
-                                resizeEnabled = true,
-                                resizeWidth = imageWidth,
-                                resizeHeight = imageHeight,
-                            )
-                        } else {
-                            settings.copy(resizeEnabled = enabled)
-                        },
-                    )
-                },
+                onCheckedChange = { onChange(settings.copy(resizeEnabled = it)) },
             )
             if (settings.resizeEnabled) {
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    NumberField(
-                        label = "Width",
-                        value = settings.resizeWidth,
-                        modifier = Modifier.weight(1f),
-                    ) { width ->
-                        val ratio = if (imageWidth > 0) imageHeight.toFloat() / imageWidth else 1f
-                        onChange(
-                            settings.copy(
-                                resizeWidth = width,
-                                resizeHeight = if (width > 0) {
-                                    (width * ratio).roundToInt().coerceAtLeast(1)
-                                } else {
-                                    0
-                                },
+                val resizemodes = listOf("Percent", "Exact size")
+                SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                    resizemodes.forEachIndexed { index, label ->
+                        SegmentedButton(
+                            selected = (index == 0) == settings.resizeByPercent,
+                            onClick = { onChange(settings.copy(resizeByPercent = index == 0)) },
+                            shape = SegmentedButtonDefaults.itemShape(
+                                index = index,
+                                count = resizemodes.size,
                             ),
-                        )
+                        ) { Text(label) }
                     }
-                    NumberField(
-                        label = "Height",
-                        value = settings.resizeHeight,
-                        modifier = Modifier.weight(1f),
-                    ) { height -> onChange(settings.copy(resizeHeight = height)) }
                 }
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilledTonalButton(onClick = {
-                        onChange(
-                            settings.copy(
-                                resizeWidth = (imageWidth / 2).coerceAtLeast(1),
-                                resizeHeight = (imageHeight / 2).coerceAtLeast(1),
-                            ),
+                if (settings.resizeByPercent) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        Slider(
+                            value = settings.resizePercent.toFloat(),
+                            onValueChange = {
+                                onChange(settings.copy(resizePercent = it.roundToInt()))
+                            },
+                            valueRange = 10f..100f,
+                            modifier = Modifier.weight(1f),
                         )
-                    }) { Text("50%") }
-                    FilledTonalButton(onClick = {
-                        onChange(
-                            settings.copy(
-                                resizeWidth = (imageWidth / 4).coerceAtLeast(1),
-                                resizeHeight = (imageHeight / 4).coerceAtLeast(1),
-                            ),
-                        )
-                    }) { Text("25%") }
-                    FilledTonalButton(onClick = {
-                        onChange(
-                            settings.copy(resizeWidth = imageWidth, resizeHeight = imageHeight),
-                        )
-                    }) { Text("Original") }
+                        Text("${settings.resizePercent}%", style = MaterialTheme.typography.titleMedium)
+                    }
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        for (preset in listOf(25, 50, 75, 100)) {
+                            FilledTonalButton(
+                                onClick = { onChange(settings.copy(resizePercent = preset)) },
+                            ) { Text("$preset%") }
+                        }
+                    }
+                    Text(
+                        "Percent scales every image in the batch, so mixed sizes stay consistent.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                } else {
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        NumberField(
+                            label = "Width",
+                            value = settings.resizeWidth,
+                            modifier = Modifier.weight(1f),
+                        ) { width ->
+                            val ratio = if (imageWidth > 0) {
+                                imageHeight.toFloat() / imageWidth
+                            } else {
+                                1f
+                            }
+                            onChange(
+                                settings.copy(
+                                    resizeWidth = width,
+                                    resizeHeight = if (width > 0) {
+                                        (width * ratio).roundToInt().coerceAtLeast(1)
+                                    } else {
+                                        0
+                                    },
+                                ),
+                            )
+                        }
+                        NumberField(
+                            label = "Height",
+                            value = settings.resizeHeight,
+                            modifier = Modifier.weight(1f),
+                        ) { height -> onChange(settings.copy(resizeHeight = height)) }
+                    }
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FilledTonalButton(
+                            onClick = {
+                                onChange(
+                                    settings.copy(
+                                        resizeWidth = imageWidth,
+                                        resizeHeight = imageHeight,
+                                    ),
+                                )
+                            },
+                        ) { Text("Original size") }
+                        FilledTonalButton(
+                            onClick = {
+                                onChange(
+                                    settings.copy(
+                                        resizeWidth = (imageWidth / 2).coerceAtLeast(1),
+                                        resizeHeight = (imageHeight / 2).coerceAtLeast(1),
+                                    ),
+                                )
+                            },
+                        ) { Text("Half") }
+                    }
+                    Text(
+                        "Exact size stretches every image to these pixels.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
                 val methods = ResizeMethod.entries
                 SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
@@ -276,7 +317,7 @@ fun SettingsSheet(
                                 index = index,
                                 count = methods.size,
                             ),
-                        ) { Text(method.shortName()) }
+                        ) { Text(method.label) }
                     }
                 }
                 ToggleRow(
@@ -340,11 +381,4 @@ fun SettingsSheet(
             }
         }
     }
-}
-
-private fun ResizeMethod.shortName(): String = when (this) {
-    ResizeMethod.TRIANGLE -> "Triangle"
-    ResizeMethod.CATROM -> "Catmull"
-    ResizeMethod.MITCHELL -> "Mitchell"
-    ResizeMethod.LANCZOS3 -> "Lanczos"
 }

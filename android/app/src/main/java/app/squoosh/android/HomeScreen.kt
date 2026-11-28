@@ -13,7 +13,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
@@ -22,7 +22,6 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AddPhotoAlternate
 import androidx.compose.material.icons.rounded.Compress
@@ -40,7 +39,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -48,6 +46,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
@@ -57,7 +56,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
@@ -67,7 +67,7 @@ fun HomeScreen(
     state: UiState,
     snackbarHostState: SnackbarHostState,
     onAdd: () -> Unit,
-    onClear: () -> Unit,
+    onRequestClear: () -> Unit,
     onOpen: (String) -> Unit,
     onOpenSettings: () -> Unit,
     onCompressAll: () -> Unit,
@@ -89,14 +89,20 @@ fun HomeScreen(
                         Text(
                             "${state.images.size} image${if (state.images.size == 1) "" else "s"} · " +
                                 formatBytes(state.totalOriginalBytes),
-                            style = MaterialTheme.typography.labelMedium,
+                            style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 },
                 actions = {
-                    IconButton(onClick = onClear) {
-                        Icon(Icons.Rounded.DeleteSweep, contentDescription = "Remove all images")
+                    TextButton(onClick = onRequestClear) {
+                        Icon(
+                            Icons.Rounded.DeleteSweep,
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp),
+                        )
+                        Spacer(Modifier.size(6.dp))
+                        Text("Clear")
                     }
                 },
             )
@@ -151,16 +157,20 @@ private fun SettingsSummaryCard(settings: EncodeSettings, onClick: () -> Unit) {
     val detail = buildList {
         add(settings.format.shortName())
         if (settings.lossless) add("lossless") else if (settings.format.supportsQuality) add("q${settings.quality}")
-        if (settings.resizeEnabled && settings.resizeWidth > 0) add("${settings.resizeWidth}px wide")
+        settings.resizeSummary?.let { add(it) }
         if (settings.rotateDeg != 0) add("${settings.rotateDeg}°")
         if (settings.quantizeEnabled) add("${settings.quantizeColors} colours")
-    }
+    }.joinToString(" · ")
+
     Card(
         onClick = onClick,
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.primaryContainer,
         ),
+        modifier = Modifier.semantics {
+            contentDescription = "Output settings: $detail. Tap to change."
+        },
     ) {
         Row(
             modifier = Modifier.padding(18.dp),
@@ -170,7 +180,10 @@ private fun SettingsSummaryCard(settings: EncodeSettings, onClick: () -> Unit) {
             Box(
                 modifier = Modifier
                     .size(48.dp)
-                    .background(MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.10f), CircleShape),
+                    .background(
+                        MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.10f),
+                        CircleShape,
+                    ),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
@@ -181,13 +194,13 @@ private fun SettingsSummaryCard(settings: EncodeSettings, onClick: () -> Unit) {
             }
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    detail.joinToString(" · "),
+                    detail,
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
                 Text(
                     "Tap to change output",
-                    style = MaterialTheme.typography.bodySmall,
+                    style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f),
                 )
             }
@@ -197,6 +210,7 @@ private fun SettingsSummaryCard(settings: EncodeSettings, onClick: () -> Unit) {
 
 @Composable
 private fun ActionCard(state: UiState, onCompressAll: () -> Unit) {
+    val count = state.images.size
     Card(
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(
@@ -221,8 +235,8 @@ private fun ActionCard(state: UiState, onCompressAll: () -> Unit) {
                         },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(8.dp)
-                            .clip(RoundedCornerShape(50)),
+                            .heightIn(min = 8.dp)
+                            .clip(CircleShape),
                     )
                 }
             } else {
@@ -230,13 +244,13 @@ private fun ActionCard(state: UiState, onCompressAll: () -> Unit) {
                     onClick = onCompressAll,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(56.dp),
+                        .heightIn(min = 56.dp),
                     shape = CircleShape,
                 ) {
                     Icon(Icons.Rounded.Compress, contentDescription = null)
                     Spacer(Modifier.size(10.dp))
                     Text(
-                        "Compress all ${state.images.size}",
+                        if (count == 1) "Compress image" else "Compress all $count",
                         style = MaterialTheme.typography.titleMedium,
                     )
                 }
@@ -244,14 +258,18 @@ private fun ActionCard(state: UiState, onCompressAll: () -> Unit) {
 
             val completed = state.completedResults
             if (completed.isNotEmpty()) {
-                val saved = state.totalOriginalBytes - state.totalCompressedBytes
+                val pct = savingsPercent(state.totalOriginalBytes, state.totalCompressedBytes)
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    modifier = Modifier.semantics {
+                        contentDescription =
+                            "Saved $pct percent. ${formatBytes(state.totalOriginalBytes)} became " +
+                                "${formatBytes(state.totalCompressedBytes)} across ${completed.size} images."
+                    },
                 ) {
                     Text(
-                        if (saved >= 0) "−${savingsPercent(state.totalOriginalBytes, state.totalCompressedBytes)}%"
-                        else "+${-savingsPercent(state.totalOriginalBytes, state.totalCompressedBytes)}%",
+                        if (pct >= 0) "−$pct%" else "+${-pct}%",
                         style = MaterialTheme.typography.displaySmall,
                         color = MaterialTheme.colorScheme.tertiary,
                     )
@@ -261,8 +279,8 @@ private fun ActionCard(state: UiState, onCompressAll: () -> Unit) {
                             style = MaterialTheme.typography.titleSmall,
                         )
                         Text(
-                            "${completed.size} of ${state.images.size} compressed",
-                            style = MaterialTheme.typography.bodySmall,
+                            "${completed.size} of ${count} compressed",
+                            style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
@@ -292,7 +310,7 @@ private fun ImageCard(image: PickedImage, result: ProcessedResult?, onClick: () 
                 if (thumb != null) {
                     Image(
                         bitmap = thumb.asImageBitmap(),
-                        contentDescription = image.name,
+                        contentDescription = null,
                         modifier = Modifier.fillMaxSize(),
                         contentScale = ContentScale.Crop,
                     )
@@ -333,13 +351,13 @@ private fun ImageCard(image: PickedImage, result: ProcessedResult?, onClick: () 
                 )
                 Text(
                     if (bytes != null) {
-                        "${formatBytes(bytes.size.toLong())} · was ${formatBytes(image.sizeBytes)}"
+                        "${formatBytes(bytes.size.toLong())} · ${image.width}×${image.height}"
                     } else {
                         "${image.width}×${image.height} · ${formatBytes(image.sizeBytes)}"
                     },
-                    style = MaterialTheme.typography.labelSmall,
+                    style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
@@ -361,21 +379,49 @@ private fun ExportCard(onExportZip: () -> Unit, onSaveAll: () -> Unit, onShareZi
         ) {
             Text("Take the results with you", style = MaterialTheme.typography.titleMedium)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilledTonalButton(onClick = onSaveAll, modifier = Modifier.weight(1f)) {
-                    Icon(Icons.Rounded.SaveAlt, contentDescription = null)
+                FilledTonalButton(
+                    onClick = onSaveAll,
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = 48.dp),
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+                ) {
+                    Icon(Icons.Rounded.SaveAlt, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.size(6.dp))
-                    Text("Save all")
+                    Text(
+                        "Save all",
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
-                FilledTonalButton(onClick = onExportZip, modifier = Modifier.weight(1f)) {
-                    Icon(Icons.Rounded.FolderZip, contentDescription = null)
+                FilledTonalButton(
+                    onClick = onShareZip,
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = 48.dp),
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+                ) {
+                    Icon(Icons.Rounded.Share, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.size(6.dp))
-                    Text("ZIP")
+                    Text(
+                        "Share",
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
-                FilledTonalButton(onClick = onShareZip, modifier = Modifier.weight(1f)) {
-                    Icon(Icons.Rounded.Share, contentDescription = null)
-                    Spacer(Modifier.size(6.dp))
-                    Text("Share")
-                }
+            }
+            FilledTonalButton(
+                onClick = onExportZip,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp),
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+            ) {
+                Icon(Icons.Rounded.FolderZip, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.size(8.dp))
+                Text("Export all as ZIP file", maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }
@@ -395,8 +441,8 @@ private fun PrivacyNote() {
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Text(
-            "No internet permission — nothing leaves your phone.",
-            style = MaterialTheme.typography.labelSmall,
+            "No internet permission — nothing leaves your phone",
+            style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }

@@ -26,8 +26,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AddPhotoAlternate
 import androidx.compose.material.icons.rounded.Compress
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.DeleteSweep
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.PhotoLibrary
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -36,6 +39,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -104,6 +108,8 @@ fun SquooshApp(viewModel: SquooshViewModel = viewModel()) {
     BackHandler(enabled = state.screen == Screen.EDITOR) { viewModel.closeEditor() }
 
     var showSettings by remember { mutableStateOf(false) }
+    var confirmClearAll by remember { mutableStateOf(false) }
+    var pendingDeleteId by remember { mutableStateOf<String?>(null) }
 
     when {
         state.images.isEmpty() -> StartScreen(
@@ -122,19 +128,72 @@ fun SquooshApp(viewModel: SquooshViewModel = viewModel()) {
             onOpenSettings = { showSettings = true },
             onSave = { saveWithPermission { viewModel.saveSelected(context) } },
             onShare = { viewModel.shareSelected(context) },
+            onRequestDelete = { pendingDeleteId = state.selectedId },
         )
 
         else -> HomeScreen(
             state = state,
             snackbarHostState = snackbarHostState,
             onAdd = { pickLauncher.launch(arrayOf("image/*")) },
-            onClear = { viewModel.clearAll() },
+            onRequestClear = { confirmClearAll = true },
             onOpen = { viewModel.openEditor(context, it) },
             onOpenSettings = { showSettings = true },
             onCompressAll = { viewModel.processAll(context) },
             onExportZip = { zipLauncher.launch("squoosh-batch.zip") },
             onSaveAll = { saveWithPermission { viewModel.saveAll(context) } },
             onShareZip = { viewModel.shareZip(context) },
+        )
+    }
+
+    if (confirmClearAll) {
+        AlertDialog(
+            onDismissRequest = { confirmClearAll = false },
+            icon = { Icon(Icons.Rounded.DeleteSweep, contentDescription = null) },
+            title = { Text("Remove all images?") },
+            text = {
+                Text(
+                    "This clears the list so you can start over. Files you already saved " +
+                        "stay in your gallery, and your originals are never touched.",
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        confirmClearAll = false
+                        viewModel.clearAll()
+                    },
+                ) { Text("Remove all") }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmClearAll = false }) { Text("Keep them") }
+            },
+        )
+    }
+
+    val toDelete = state.images.firstOrNull { it.id == pendingDeleteId }
+    if (toDelete != null) {
+        AlertDialog(
+            onDismissRequest = { pendingDeleteId = null },
+            icon = { Icon(Icons.Rounded.Delete, contentDescription = null) },
+            title = { Text("Remove this image?") },
+            text = {
+                Text(
+                    "\"${toDelete.name}\" will be taken out of the list. The original file " +
+                        "on your phone is not deleted.",
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        val id = toDelete.id
+                        pendingDeleteId = null
+                        viewModel.remove(id)
+                    },
+                ) { Text("Remove") }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingDeleteId = null }) { Text("Cancel") }
+            },
         )
     }
 

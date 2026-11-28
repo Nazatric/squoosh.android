@@ -4,7 +4,7 @@ import android.os.Build
 import java.util.Locale
 
 /**
- * Output formats. Mirrors the Squoosh web encoders:
+ * Output formats. Mirrors the web encoders:
  * MozJPEG -> JPEG, OxiPNG -> PNG, WebP, AVIF, Browser GIF -> GIF, QOI.
  * JPEG XL and WebP v2 have no Android platform codec (they ship as WASM on
  * the web), so they are intentionally not listed here.
@@ -19,12 +19,12 @@ enum class OutputFormat(
     val minSdk: Int,
     val note: String,
 ) {
-    JPEG("JPEG (MozJPEG)", "jpg", "image/jpeg", 75, true, false, 26, "Universal photo format"),
-    PNG("PNG (OxiPNG)", "png", "image/png", 100, false, true, 26, "Lossless, transparency"),
-    WEBP("WebP", "webp", "image/webp", 75, true, true, 26, "Best size/quality balance"),
-    AVIF("AVIF", "avif", "image/avif", 50, true, false, 31, "Smallest files (Android 12+)"),
-    GIF("GIF", "gif", "image/gif", 100, false, false, 26, "Palette, still frame only"),
-    QOI("QOI", "qoi", "image/qoi", 100, false, true, 26, "Fast lossless"),
+    JPEG("JPEG", "jpg", "image/jpeg", 75, true, false, 26, "Universal photo format"),
+    PNG("PNG", "png", "image/png", 100, false, true, 26, "Lossless, keeps transparency"),
+    WEBP("WebP", "webp", "image/webp", 75, true, true, 26, "Best size for quality"),
+    AVIF("AVIF", "avif", "image/avif", 50, true, false, 31, "Smallest files"),
+    GIF("GIF", "gif", "image/gif", 100, false, false, 26, "256 colours, still frame"),
+    QOI("QOI", "qoi", "image/qoi", 100, false, true, 26, "Fast lossless format"),
     ;
 
     fun isAvailable(): Boolean = Build.VERSION.SDK_INT >= minSdk
@@ -32,10 +32,10 @@ enum class OutputFormat(
 
 /** Resize kernels, matching the web worker methods (HQX is pixel-art only and omitted). */
 enum class ResizeMethod(val label: String) {
-    TRIANGLE("Triangle (bilinear)"),
-    CATROM("Catmull-Rom (bicubic)"),
+    TRIANGLE("Triangle"),
+    CATROM("Catmull"),
     MITCHELL("Mitchell"),
-    LANCZOS3("Lanczos3"),
+    LANCZOS3("Lanczos"),
 }
 
 /** All user-facing encode options. Defaults mirror the Squoosh web defaults. */
@@ -44,6 +44,9 @@ data class EncodeSettings(
     val quality: Int = 75,
     val lossless: Boolean = false,
     val resizeEnabled: Boolean = false,
+    /** Resize by percentage (default) or by absolute pixels. */
+    val resizeByPercent: Boolean = true,
+    val resizePercent: Int = 50,
     val resizeWidth: Int = 0,
     val resizeHeight: Int = 0,
     val resizeMethod: ResizeMethod = ResizeMethod.LANCZOS3,
@@ -58,17 +61,37 @@ data class EncodeSettings(
         quality = f.defaultQuality,
         lossless = false,
     )
+
+    /** Target width for a given source, honouring percent vs exact mode. */
+    fun targetWidth(sourceWidth: Int): Int = when {
+        !resizeEnabled -> sourceWidth
+        resizeByPercent -> (sourceWidth * resizePercent / 100).coerceAtLeast(1)
+        else -> resizeWidth.coerceAtLeast(1)
+    }
+
+    fun targetHeight(sourceHeight: Int): Int = when {
+        !resizeEnabled -> sourceHeight
+        resizeByPercent -> (sourceHeight * resizePercent / 100).coerceAtLeast(1)
+        else -> resizeHeight.coerceAtLeast(1)
+    }
+
+    val resizeSummary: String?
+        get() = when {
+            !resizeEnabled -> null
+            resizeByPercent -> "$resizePercent%"
+            resizeWidth > 0 -> "${resizeWidth}px wide"
+            else -> null
+        }
 }
 
 data class Preset(val name: String, val settings: EncodeSettings)
 
 val PRESETS: List<Preset> = listOf(
-    Preset("Web · WebP 75", EncodeSettings(OutputFormat.WEBP, 75)),
-    Preset("Smallest · WebP 50", EncodeSettings(OutputFormat.WEBP, 50)),
-    Preset("Photo · JPEG 85", EncodeSettings(OutputFormat.JPEG, 85)),
-    Preset("AVIF 50", EncodeSettings(OutputFormat.AVIF, 50)),
-    Preset("Lossless WebP", EncodeSettings(OutputFormat.WEBP, 100, lossless = true)),
-    Preset("Lossless PNG", EncodeSettings(OutputFormat.PNG, 100)),
+    Preset("Web", EncodeSettings(OutputFormat.WEBP, 75)),
+    Preset("Smallest", EncodeSettings(OutputFormat.WEBP, 50)),
+    Preset("Photo", EncodeSettings(OutputFormat.JPEG, 85)),
+    Preset("AVIF", EncodeSettings(OutputFormat.AVIF, 50)),
+    Preset("Lossless", EncodeSettings(OutputFormat.WEBP, 100, lossless = true)),
 )
 
 fun formatBytes(bytes: Long): String {

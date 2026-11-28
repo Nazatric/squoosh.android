@@ -93,7 +93,7 @@ class SquooshViewModel : ViewModel() {
                     // works for this session.
                 }
                 val info = Engine.probe(context, uri)
-                val thumb = Engine.decode(context, uri, maxSize = 320)
+                val thumb = Engine.decode(context, uri, maxSize = 640)
                 added.add(
                     PickedImage(
                         id = UUID.randomUUID().toString(),
@@ -135,7 +135,7 @@ class SquooshViewModel : ViewModel() {
                     null
                 } ?: continue
                 val bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: continue
-                val thumbW = 320
+                val thumbW = 720
                 val thumbH = (thumbW.toFloat() * bmp.height / bmp.width).roundToInt().coerceAtLeast(1)
                 added.add(
                     PickedImage(
@@ -443,7 +443,7 @@ class SquooshViewModel : ViewModel() {
 
     private fun decodePreview(bytes: ByteArray): Bitmap? {
         val bmp = Engine.decodeBytes(bytes) ?: return null
-        val max = 1600
+        val max = 2048
         if (bmp.width <= max && bmp.height <= max) return bmp
         val scale = max.toFloat() / maxOf(bmp.width, bmp.height)
         val scaled = Bitmap.createScaledBitmap(

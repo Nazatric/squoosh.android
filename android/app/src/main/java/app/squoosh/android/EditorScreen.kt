@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
@@ -20,12 +20,16 @@ import androidx.compose.material.icons.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Compress
+import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.ErrorOutline
+import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.SaveAlt
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
@@ -39,9 +43,17 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -58,8 +70,10 @@ fun EditorScreen(
     onOpenSettings: () -> Unit,
     onSave: () -> Unit,
     onShare: () -> Unit,
+    onRequestDelete: () -> Unit,
 ) {
     val image = state.selected ?: return
+    var menuOpen by remember { mutableStateOf(false) }
     val result = state.selectedResult
     val before = state.editorBitmap
     val after = if (state.previewForId == image.id) state.previewBitmap else null
@@ -97,6 +111,26 @@ fun EditorScreen(
                         }
                         IconButton(onClick = onNext) {
                             Icon(Icons.Rounded.ChevronRight, contentDescription = "Next image")
+                        }
+                    }
+                    Box {
+                        IconButton(onClick = { menuOpen = true }) {
+                            Icon(Icons.Rounded.MoreVert, contentDescription = "More options")
+                        }
+                        DropdownMenu(
+                            expanded = menuOpen,
+                            onDismissRequest = { menuOpen = false },
+                        ) {
+                            DropdownMenuItem(
+                                text = { Text("Remove this image") },
+                                onClick = {
+                                    menuOpen = false
+                                    onRequestDelete()
+                                },
+                                leadingIcon = {
+                                    Icon(Icons.Rounded.Delete, contentDescription = null)
+                                },
+                            )
                         }
                     }
                 },
@@ -206,7 +240,9 @@ private fun EditorPanel(
                 resultBytes != null && result != null -> {
                     val pct = savingsPercent(result.originalBytes, resultBytes.size.toLong())
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .semantics { liveRegion = LiveRegionMode.Polite },
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -249,7 +285,7 @@ private fun EditorPanel(
                     enabled = canCompress && !processing,
                     modifier = Modifier
                         .weight(1f)
-                        .height(52.dp),
+                        .heightIn(min = 52.dp),
                     shape = CircleShape,
                 ) {
                     if (processing) {
@@ -281,23 +317,23 @@ private fun EditorPanel(
                         onClick = onSave,
                         modifier = Modifier
                             .weight(1f)
-                            .height(46.dp),
+                            .heightIn(min = 46.dp),
                         shape = CircleShape,
                     ) {
                         Icon(Icons.Rounded.SaveAlt, contentDescription = null)
                         Spacer(Modifier.size(8.dp))
-                        Text("Save")
+                        Text("Save", maxLines = 1, softWrap = false)
                     }
                     OutlinedButton(
                         onClick = onShare,
                         modifier = Modifier
                             .weight(1f)
-                            .height(46.dp),
+                            .heightIn(min = 46.dp),
                         shape = CircleShape,
                     ) {
                         Icon(Icons.Rounded.Share, contentDescription = null)
                         Spacer(Modifier.size(8.dp))
-                        Text("Share")
+                        Text("Share", maxLines = 1, softWrap = false)
                     }
                 }
             }

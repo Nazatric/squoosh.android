@@ -19,6 +19,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -64,7 +69,26 @@ fun CompareView(
         Modifier
     }
 
-    Box(modifier = modifier.then(dragModifier)) {
+    val a11yModifier = Modifier.semantics {
+        if (after != null) {
+            contentDescription = "Before and after comparison"
+            stateDescription = "${(fraction * 100).roundToInt()} percent of the original shown"
+            customActions = listOf(
+                CustomAccessibilityAction("Show more of the compressed image") {
+                    fraction = (fraction - 0.1f).coerceAtLeast(0f)
+                    true
+                },
+                CustomAccessibilityAction("Show more of the original image") {
+                    fraction = (fraction + 0.1f).coerceAtMost(1f)
+                    true
+                },
+            )
+        } else {
+            contentDescription = "Original image preview"
+        }
+    }
+
+    Box(modifier = modifier.then(a11yModifier).then(dragModifier)) {
         Canvas(modifier = Modifier.fillMaxSize()) {
             val rectBefore = fitRect(before.width, before.height, size.width, size.height)
             if (after != null && afterImg != null) {
