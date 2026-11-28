@@ -42,6 +42,27 @@ android {
         }
     }
 
+    // JPEG XL ships one ~7 MB native library per ABI. Split the release so a
+    // normal phone downloads only its own architecture (~5 MB) instead of a
+    // 30 MB universal APK; a universal build is still produced as a fallback.
+    splits {
+        abi {
+            isEnable = true
+            reset()
+            include("arm64-v8a", "armeabi-v7a")
+            isUniversalApk = true
+        }
+    }
+
+    packaging {
+        jniLibs {
+            // Compress the native codec inside the APK: the download is roughly
+            // half the size, which matters for sideloading. It is extracted on
+            // install, exactly like before Android 6.
+            useLegacyPackaging = true
+        }
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

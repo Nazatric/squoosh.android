@@ -6,11 +6,17 @@ Everything runs on-device — nothing is uploaded.
 
 ## Download
 
-Latest APK (auto-built by GitHub Actions on every push):
+Latest APK (auto-built by GitHub Actions on every push). Pick the file for your
+phone — the per-ABI builds are much smaller because the bundled JPEG XL codec is
+a ~7 MB native library per architecture:
 
-- **Release APK (1.1 MB, recommended):**
+- **64-bit phone (almost every phone since ~2017), recommended:**
+  https://github.com/Nazatric/squoosh.android/releases/download/android-latest/squoosh-android-arm64.apk
+- Older 32-bit phone:
+  https://github.com/Nazatric/squoosh.android/releases/download/android-latest/squoosh-android-arm32.apk
+- Not sure, or want one file that works anywhere (larger):
   https://github.com/Nazatric/squoosh.android/releases/download/android-latest/squoosh-android-release.apk
-- Debug APK:
+- Debug APK (universal, unminified):
   https://github.com/Nazatric/squoosh.android/releases/download/android-latest/squoosh-android-debug.apk
 - Release page: https://github.com/Nazatric/squoosh.android/releases/tag/android-latest
 
@@ -141,8 +147,10 @@ cannot reach the network. There is no analytics, no crash reporting and no ads.
 
 ## How it stays small and fast
 
-- No WebView, no WASM runtime, no image-loading library — a single APK that
-  stays under 6 MB even with the four-ABI JPEG XL native codec.
+- No WebView, no WASM runtime, no image-loading library.
+- JPEG XL is the only large native dependency (~7 MB per ABI). It is packaged
+  per architecture, so the arm64 download stays around 5 MB while a 30 MB
+  universal APK is still published as a fallback.
 - Decoding is bounds-first with `inSampleSize`, so a 50 MP photo never
   allocates a full-resolution buffer just to make a thumbnail.
 - Resizing is a separable, scale-aware resampler (Lanczos3 by default) run in
