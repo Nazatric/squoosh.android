@@ -81,6 +81,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import kotlin.math.roundToInt
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 
@@ -127,7 +128,7 @@ fun SquooshApp(viewModel: SquooshViewModel = viewModel()) {
             )
         },
         floatingActionButton = {
-            FloatingActionButton(onClick = { pickLauncher.launch(null) }) {
+            FloatingActionButton(onClick = { pickLauncher.launch(arrayOf("image/*")) }) {
                 Icon(Icons.Filled.Add, contentDescription = "Pick images")
             }
         },
@@ -141,7 +142,7 @@ fun SquooshApp(viewModel: SquooshViewModel = viewModel()) {
         ) {
             if (state.images.isEmpty()) {
                 HeroCard(
-                    onPick = { pickLauncher.launch(null) },
+                    onPick = { pickLauncher.launch(arrayOf("image/*")) },
                     onSample = { viewModel.addSample() },
                 )
             } else {
@@ -553,9 +554,9 @@ private fun AboutCard() {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text("About", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Text(
-                "100% on-device. Nothing is uploaded. " +
-                    "JPEG XL and WebP v2 have no Android platform codec (they ship as WASM on the web), " +
-                    "so every other web format is supported here.",
+                "100% on-device. Nothing is uploaded. AVIF, JPEG XL and WebP v2 sample " +
+                    "data decode fine, but Android only ships encoders for JPEG, PNG and WebP " +
+                    "(AVIF output appears when your device provides one; JXL/WP2 would need WASM).",
                 style = MaterialTheme.typography.bodySmall,
             )
         }
@@ -626,7 +627,7 @@ private fun CompareView(before: Bitmap, after: Bitmap?) {
                         image = afterImg,
                         srcOffset = IntOffset.Zero,
                         srcSize = IntSize(srcW, after.height),
-                        dstOffset = Offset(rect.left, rect.top),
+                        dstOffset = IntOffset(rect.left.roundToInt(), rect.top.roundToInt()),
                         dstSize = IntSize(visibleW.toInt(), rect.height.toInt()),
                     )
                 }

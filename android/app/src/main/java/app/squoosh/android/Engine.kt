@@ -436,8 +436,11 @@ object Engine {
                 }
             }
             OutputFormat.AVIF -> {
-                if (Build.VERSION.SDK_INT < 31) throw IllegalStateException("AVIF needs Android 12+")
-                bitmap.compress(Bitmap.CompressFormat.AVIF, settings.quality.coerceIn(0, 100), out)
+                // AVIF encoding is not part of the public CompressFormat API on
+                // every release, so resolve it at runtime when the device has it.
+                val fmt = runCatching { Bitmap.CompressFormat.valueOf("AVIF") }.getOrNull()
+                    ?: throw IllegalStateException("This device has no AVIF encoder — try WebP or JPEG")
+                bitmap.compress(fmt, settings.quality.coerceIn(0, 100), out)
             }
             OutputFormat.GIF -> {
                 out.write(GifEncoder.encode(bitmap))
