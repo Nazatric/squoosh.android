@@ -1,0 +1,70 @@
+name: Android
+
+on:
+  push:
+    branches: ["arena/d3486385-squoosh-android", "dev"]
+    paths: ["android/**", ".github/workflows/android.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Set up Gradle 8.7
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
+
+      - name: Build APKs
+        working-directory: android
+        run: gradle assembleDebug assembleRelease --stacktrace --no-daemon
+
+      - name: Collect APKs
+        run: |
+          mkdir -p dist
+          cp android/app/build/outputs/apk/debug/app-debug.apk dist/squoosh-android-debug.apk
+          cp android/app/build/outputs/apk/release/app-release.apk dist/squoosh-android-release.apk
+          ls -lh dist/
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: squoosh-android-apks
+          path: dist/*.apk
+          if-no-files-found: error
+
+      - name: Publish latest release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-latest
+          name: "Squoosh Android (latest)"
+          prerelease: true
+          fail_on_unmatched_files: true
+          files: dist/*.apk
+          body: |
+            ## Squoosh Android — latest build
+
+            Native Kotlin + Jetpack Compose port of [squoosh.app](https://squoosh.app).
+            100% on-device, no uploads.
+
+            ### Download
+            - `squoosh-android-release.apk` — minified release build (recommended)
+            - `squoosh-android-debug.apk` — debug build
+
+            Install the APK directly on your phone (allow "Install unknown apps" for your browser/files app).
+
+            Built from commit ${{ github.sha }} on ${{ github.ref }}.
