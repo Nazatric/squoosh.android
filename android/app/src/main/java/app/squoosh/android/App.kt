@@ -1,6 +1,9 @@
 package app.squoosh.android
 
+import android.Manifest
+import android.content.pm.PackageManager
 import android.graphics.Bitmap
+import android.os.Build
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -81,6 +84,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import kotlin.math.roundToInt
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -108,6 +112,32 @@ fun SquooshApp(viewModel: SquooshViewModel = viewModel()) {
         ActivityResultContracts.CreateDocument("application/zip"),
     ) { uri ->
         if (uri != null) viewModel.exportZipToUri(context, uri)
+    }
+    var pendingSaveAction by remember { mutableStateOf<(() -> Unit)?>(null) }
+    val permissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        val action = pendingSaveAction
+        pendingSaveAction = null
+        if (granted) {
+            action?.invoke()
+        } else {
+            Toast.makeText(context, "Storage permission is needed to save", Toast.LENGTH_SHORT).show()
+        }
+    }
+    // API 26-28 need WRITE_EXTERNAL_STORAGE before writing to Pictures/.
+    val saveWithPermission: (() -> Unit) -> Unit = { action ->
+        val needsPermission = Build.VERSION.SDK_INT <= 28 &&
+            ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.WRITE_EXTERNAL_STORAGE,
+            ) != PackageManager.PERMISSION_GRANTED
+        if (needsPermission) {
+            pendingSaveAction = action
+            permissionLauncher.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+        } else {
+            action()
+        }
     }
     LaunchedEffect(state.message) {
         val msg = state.message
@@ -159,7 +189,7 @@ fun SquooshApp(viewModel: SquooshViewModel = viewModel()) {
                         selected = selected,
                         onSettings = { viewModel.updateSettings(it) },
                         onProcess = { viewModel.processSelected(context) },
-                        onSave = { viewModel.saveResult(context) },
+                        onSave = { saveWithPermission { viewModel.saveResult(context) } },
                         onShare = { viewModel.shareResult(context) },
                     )
                 }
@@ -167,7 +197,7 @@ fun SquooshApp(viewModel: SquooshViewModel = viewModel()) {
                     state = state,
                     onProcessAll = { viewModel.processAll(context) },
                     onExportZip = { zipLauncher.launch("squoosh-batch.zip") },
-                    onSaveAll = { viewModel.saveAll(context) },
+                    onSaveAll = { saveWithPermission { viewModel.saveAll(context) } },
                     onShareZip = { viewModel.shareZip(context) },
                 )
             }
