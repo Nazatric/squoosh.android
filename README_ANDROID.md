@@ -17,7 +17,7 @@ Latest APK (auto-built by GitHub Actions on every push):
 Install the APK directly on your phone (allow "Install unknown apps" for
 your browser/files app). Requires Android 8.0+ (API 26+).
 
-Current version: **1.2.0**. Builds are signed with a committed, throw-away
+Current version: **1.3.0**. Builds are signed with a committed, throw-away
 keystore (`android/keystore/squoosh.p12`), so every future CI build installs
 as an update over the previous one. If you installed 1.0.0, uninstall it once —
 that build was signed with an ephemeral key.
@@ -55,13 +55,19 @@ Two screens, so navigation behaves the way Android users expect:
 - Primary **Compress all N** button, which becomes a live progress bar and
   then a large `−68%` saving figure for the whole set.
 - Each tile shows its own result once compressed (`−77%`, new size vs old).
-- Extended FAB to add more images; export row for *Save all*, *ZIP* and *Share*.
+- Extended FAB to add more images; export card with *Save all*, *Share* and
+  *Export all as ZIP file* (full-width buttons, no squeezed labels).
+- The labelled **Clear** action in the app bar asks for confirmation before
+  emptying the list.
 
 **Editor** — tap any tile to open it.
 - Full-height before/after slider: drag the round handle, and everything else
   scrolls or triggers system gestures normally.
 - `←` in the app bar, the system back gesture and the back button all return to
-  the library (`BackHandler`), they no longer drop you out of the app.
+  the library (`BackHandler`); the app opts out of predictive-back animations so
+  the activity is never dismissed before the handler runs.
+- `⋮` → *Remove this image* takes a single image out of the list (with a
+  confirmation dialog that makes clear your original file is untouched).
 - `‹ ›` arrows flip between images, each keeping its own compressed result, so
   before/after works for every image in a batch, not just one.
 - Bottom panel: before → after sizes, the `−77%` figure in display type, the
@@ -70,6 +76,18 @@ Two screens, so navigation behaves the way Android users expect:
 **Settings** open in a Material 3 modal bottom sheet: presets, format rows with
 descriptions, a Smaller/Balanced/Best segmented control plus slider, resize with
 aspect-locked fields, rotation segmented control and palette reduction.
+
+Resize is **percent-based by default** (25/50/75/100 or a slider), so a batch
+of differently sized photos is scaled consistently; switch to *Exact size* when
+you need a specific pixel width.
+
+### Accessibility
+
+- The comparison slider exposes a description, a live percentage and two
+  screen-reader actions ("show more of the original / compressed image").
+- Result figures are a polite live region, so savings are announced after a run.
+- Buttons use minimum heights rather than fixed heights, so they grow with the
+  system font scale; icon-only controls all carry content descriptions.
 
 Design follows the Material 3 Expressive direction: tonal surface scale, 28 dp
 card shapes, pill buttons, emphasized display type for the numbers that matter,
@@ -134,6 +152,7 @@ android/app/src/main/java/app/squoosh/android/
   Components.kt    — shared small composables
   Theme.kt         — Material 3 color/shape/type (expressive treatment)
 assets/sample_*.jpg|png — the squoosh.app demo images
+res/mipmap-*          — launcher icon from the official Squoosh artwork
 keystore/squoosh.p12    — throw-away signing key for sideloadable updates
 ```
 
