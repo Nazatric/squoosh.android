@@ -53,7 +53,30 @@ jobs:
 
       - name: Build APKs
         working-directory: android
-        run: gradle assembleDebug assembleRelease --stacktrace --no-daemon
+        run: |
+          set -o pipefail
+          gradle assembleDebug assembleRelease --stacktrace --no-daemon 2>&1 | tee /tmp/gradle.log
+
+      # Compiler errors are surfaced as annotations so they are visible from the
+      # API even when the raw job log is unavailable.
+      - name: Report build errors
+        if: failure()
+        run: |
+          if [ -f /tmp/gradle.log ]; then
+            grep -E "^(e: |w: .*error)|error:" /tmp/gradle.log | head -n 40 | while IFS= read -r line; do
+              echo "::error ::${line}"
+            done
+            echo "----- tail of gradle log -----"
+            tail -n 80 /tmp/gradle.log
+          fi
+
+      - name: Upload build log
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gradle-log
+          path: /tmp/gradle.log
+          if-no-files-found: ignore
 
       - name: Collect APKs
         run: |
