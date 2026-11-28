@@ -3,6 +3,7 @@ name: Android
 on:
   push:
     branches: ["arena/d3486385-squoosh-android", "dev"]
+    tags: ["v*"]
     paths: ["android/**", ".github/workflows/android.yml"]
   workflow_dispatch:
 
@@ -98,6 +99,22 @@ jobs:
           cp "$DBG/app-universal-debug.apk"     dist/squoosh-android-debug.apk
           ls -lh dist/
 
+      - name: Verify APKs
+        run: |
+          set -euo pipefail
+          APK=dist/squoosh-android-arm64.apk
+          if ! unzip -l "$APK" | grep -q 'lib/arm64-v8a/libjxlcoder.so'; then
+            echo "::error::JPEG XL native library missing from the arm64 APK"
+            exit 1
+          fi
+          unzip -l "$APK" | grep 'lib/' || true
+          AAPT="$ANDROID_HOME/build-tools/34.0.0/aapt"
+          if [ -x "$AAPT" ]; then
+            "$AAPT" dump badging "$APK" | head -n 3
+          fi
+          echo "APK sizes:"
+          ls -l dist/
+
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
@@ -106,6 +123,7 @@ jobs:
           if-no-files-found: error
 
       - name: Publish latest release
+        if: ${{ !startsWith(github.ref, 'refs/tags/') }}
         uses: softprops/action-gh-release@v2
         with:
           tag_name: android-latest
@@ -128,3 +146,38 @@ jobs:
             Install the APK directly on your phone (allow "Install unknown apps" for your browser/files app).
 
             Built from commit ${{ github.sha }} on ${{ github.ref }}.
+
+      # A pushed version tag (v1.0.0, ...) publishes a real, stable release with
+      # the same APKs, so there is a canonical download per version.
+      - name: Publish versioned release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: "Squoosh Android ${{ github.ref_name }}"
+          fail_on_unmatched_files: true
+          files: dist/*.apk
+          body: |
+            ## Squoosh Android ${{ github.ref_name }}
+
+            Native Kotlin + Jetpack Compose port of [squoosh.app](https://squoosh.app).
+            Everything runs on the phone: no WebView, no WASM, no network.
+
+            ### What is in v1.0.0
+            - **App settings** screen: theme (system / light / dark), **OLED true black**,
+              Material You dynamic colour, defaults for format/quality/resize,
+              ask-before-removing, sample-images toggle, temp storage size + clear,
+              reset, and an About section naming the formats this phone supports.
+            - **JPEG XL is back**: bundled native codec (lossless + lossy), decode with
+              in-codec downscaling, JXL preset, honest availability in the format picker.
+            - Library / editor flow from the 1.x previews: per-image before-after compare,
+              percent resize, ZIP export, save-all, accessibility passes.
+
+            ### Download
+            - `squoosh-android-arm64.apk` — 64-bit phones (recommended, ~5 MB)
+            - `squoosh-android-arm32.apk` — older 32-bit phones
+            - `squoosh-android-release.apk` — universal release build
+            - `squoosh-android-debug.apk` — debug build
+
+            Android 8.0+ (API 26). Signed with the project's committed throw-away
+            key, so it updates over previous builds.
