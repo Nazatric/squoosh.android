@@ -63,12 +63,12 @@ data class EncodeSettings(
 data class Preset(val name: String, val settings: EncodeSettings)
 
 val PRESETS: List<Preset> = listOf(
-    Preset("Web (WebP 75)", EncodeSettings(OutputFormat.WEBP, 75)),
-    Preset("Smallest (WebP 50)", EncodeSettings(OutputFormat.WEBP, 50)),
-    Preset("Photo (JPEG 85)", EncodeSettings(OutputFormat.JPEG, 85)),
-    Preset("AVIF (50)", EncodeSettings(OutputFormat.AVIF, 50)),
-    Preset("Lossless (WebP)", EncodeSettings(OutputFormat.WEBP, 100, lossless = true)),
-    Preset("Lossless (PNG)", EncodeSettings(OutputFormat.PNG, 100)),
+    Preset("Web · WebP 75", EncodeSettings(OutputFormat.WEBP, 75)),
+    Preset("Smallest · WebP 50", EncodeSettings(OutputFormat.WEBP, 50)),
+    Preset("Photo · JPEG 85", EncodeSettings(OutputFormat.JPEG, 85)),
+    Preset("AVIF 50", EncodeSettings(OutputFormat.AVIF, 50)),
+    Preset("Lossless WebP", EncodeSettings(OutputFormat.WEBP, 100, lossless = true)),
+    Preset("Lossless PNG", EncodeSettings(OutputFormat.PNG, 100)),
 )
 
 fun formatBytes(bytes: Long): String {

@@ -2,6 +2,7 @@ package app.squoosh.android
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -17,6 +18,7 @@ import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicInteger
+import kotlin.math.roundToInt
 
 data class PickedImage(
     val id: String,
@@ -104,20 +106,28 @@ class SquooshViewModel : ViewModel() {
         }
     }
 
-    fun addSample() {
-        viewModelScope.launch(Dispatchers.Default) {
-            val bmp = makeSampleBitmap()
-            val png = Engine.encode(bmp, EncodeSettings(OutputFormat.PNG, 100))
+    /** Loads the bundled photo so people can try the app without picking a file. */
+    fun addSample(context: Context) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val loaded = loadSample(context)
+            if (loaded == null) {
+                _state.update { it.copy(message = "Sample photo could not be loaded") }
+                return@launch
+            }
+            val bmp = loaded.first
+            val originalBytes = loaded.second
             val id = UUID.randomUUID().toString()
+            val thumbW = 320
+            val thumbH = (thumbW.toFloat() * bmp.height / bmp.width).roundToInt().coerceAtLeast(1)
             val item = PickedImage(
                 id = id,
                 uri = null,
-                name = "sample.png",
-                sizeBytes = png.size.toLong(),
+                name = "sample-photo.jpg",
+                sizeBytes = originalBytes,
                 width = bmp.width,
                 height = bmp.height,
-                inputFormat = "PNG",
-                thumb = Bitmap.createScaledBitmap(bmp, 256, 192, true),
+                inputFormat = "JPEG",
+                thumb = Bitmap.createScaledBitmap(bmp, thumbW, thumbH, true),
                 sample = bmp,
             )
             _state.update { s ->
@@ -125,15 +135,34 @@ class SquooshViewModel : ViewModel() {
                     images = s.images + item,
                     selectedId = id,
                     editorBitmap = bmp,
-                    message = "Sample image added",
+                    editorLoading = false,
+                    result = null,
+                    previewBitmap = null,
+                    message = "Sample photo added",
                 )
             }
         }
     }
 
+    private fun loadSample(context: Context): Pair<Bitmap, Long>? = try {
+        val bytes = context.assets.open("sample_photo.jpg").use { it.readBytes() }
+        val bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+        if (bmp == null) null else bmp to bytes.size.toLong()
+    } catch (_: Exception) {
+        null
+    }
+
     fun select(context: Context, id: String) {
         val item = _state.value.images.firstOrNull { it.id == id } ?: return
-        _state.update { it.copy(selectedId = id, result = null, previewBitmap = null) }
+        _state.update {
+            it.copy(
+                selectedId = id,
+                result = null,
+                previewBitmap = null,
+                editorBitmap = null,
+                editorLoading = true,
+            )
+        }
         loadEditor(context, item)
     }
 
@@ -148,11 +177,8 @@ class SquooshViewModel : ViewModel() {
             val bmp = Engine.decode(context, uri)
             _state.update { s ->
                 if (s.selectedId != item.id) {
-                    bmp?.recycle()
                     s
                 } else {
-                    val old = s.editorBitmap
-                    if (old != null && old !== bmp && old !== item.sample && !old.isRecycled) old.recycle()
                     s.copy(editorBitmap = bmp, editorLoading = false)
                 }
             }
@@ -312,37 +338,6 @@ class SquooshViewModel : ViewModel() {
         viewModelScope.launch(Dispatchers.IO) {
             val items = results.map { it.fileName to it.bytes!! }
             Save.shareZip(context, items, "squoosh-batch.zip")
-        }
-    }
-
-    companion object {
-        /** Deterministic colorful test image (no asset needed). */
-        fun makeSampleBitmap(): Bitmap {
-            val w = 1200
-            val h = 900
-            val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
-            val pixels = IntArray(w * h)
-            for (y in 0 until h) {
-                for (x in 0 until w) {
-                    val r = ((x * 255) / w).coerceIn(0, 255)
-                    val g = ((y * 255) / h).coerceIn(0, 255)
-                    val b = (((x + y) * 255) / (w + h)).coerceIn(0, 255)
-                    pixels[y * w + x] = (0xFF shl 24) or (r shl 16) or (g shl 8) or b
-                }
-            }
-            bmp.setPixels(pixels, 0, w, 0, 0, w, h)
-            // Draw a few solid shapes so compression has something to do.
-            for (y in 200 until 500) {
-                for (x in 200 until 600) {
-                    bmp.setPixel(x, y, 0xFFFF0000.toInt())
-                }
-            }
-            for (y in 500 until 750) {
-                for (x in 600 until 1000) {
-                    bmp.setPixel(x, y, 0xFF00FF00.toInt())
-                }
-            }
-            return bmp
         }
     }
 }
