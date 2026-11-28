@@ -53,15 +53,17 @@ object Save {
     /** Stream a ZIP of (name, bytes) pairs to a user-picked document. */
     fun writeZipToUri(context: Context, uri: Uri, items: List<Pair<String, ByteArray>>): Boolean {
         return try {
-            context.contentResolver.openOutputStream(uri)?.use { stream ->
-                ZipOutputStream(stream).use { zip ->
+            val stream = context.contentResolver.openOutputStream(uri) ?: return false
+            stream.use { raw ->
+                ZipOutputStream(raw).use { zip ->
                     for ((name, bytes) in items) {
                         zip.putNextEntry(ZipEntry(name))
                         zip.write(bytes)
                         zip.closeEntry()
                     }
                 }
-            } ?: false
+            }
+            true
         } catch (_: Exception) {
             false
         }

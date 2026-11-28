@@ -32,10 +32,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.Image
+import androidx.compose.material.icons.filled.Done
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Save
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
@@ -192,7 +191,7 @@ private fun HeroCard(onPick: () -> Unit, onSample: () -> Unit) {
                 Text("Pick images")
             }
             OutlinedButton(onClick = onSample, modifier = Modifier.fillMaxWidth()) {
-                Icon(Icons.Filled.Image, contentDescription = null)
+                Icon(Icons.Filled.PlayArrow, contentDescription = null)
                 Spacer(Modifier.size(8.dp))
                 Text("Try a sample image")
             }
@@ -238,7 +237,7 @@ private fun ImageStrip(
                                     .background(MaterialTheme.colorScheme.surfaceVariant),
                                 contentAlignment = Alignment.Center,
                             ) {
-                                Icon(Icons.Filled.Image, contentDescription = null)
+                                Text("—", style = MaterialTheme.typography.titleMedium)
                             }
                         }
                         IconButton(onClick = { onRemove(item.id) }) {
@@ -453,7 +452,7 @@ private fun EditorSection(
                     Text("${result.width}×${result.height} · ${result.format.label} · ${result.elapsedMs} ms")
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button(onClick = onSave) {
-                            Icon(Icons.Filled.Save, contentDescription = null)
+                            Icon(Icons.Filled.Done, contentDescription = null)
                             Spacer(Modifier.size(8.dp))
                             Text("Save")
                         }
@@ -531,12 +530,10 @@ private fun BatchSection(
             val hasResults = state.batchResults.values.any { it.bytes != null }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = onExportZip, enabled = hasResults) {
-                    Icon(Icons.Filled.Download, contentDescription = null)
-                    Spacer(Modifier.size(8.dp))
-                    Text("ZIP")
+                    Text("Export ZIP")
                 }
                 OutlinedButton(onClick = onSaveAll, enabled = hasResults) {
-                    Icon(Icons.Filled.Save, contentDescription = null)
+                    Icon(Icons.Filled.Done, contentDescription = null)
                     Spacer(Modifier.size(8.dp))
                     Text("Save all")
                 }

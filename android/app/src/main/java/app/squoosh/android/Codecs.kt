@@ -58,7 +58,6 @@ object QoiCodec {
                 if (index[hash] == px) {
                     out.write(hash)
                 } else {
-                    index[hash] = px
                     val pr = (prev ushr 16) and 0xFF
                     val pg = (prev ushr 8) and 0xFF
                     val pb = prev and 0xFF
@@ -73,12 +72,14 @@ object QoiCodec {
                             out.write(0x80 or (dg + 32))
                             out.write(((dr - dg + 8) shl 4) or (db - dg + 8))
                         } else {
+                            index[hash] = px
                             out.write(0xFE)
                             out.write(r)
                             out.write(g)
                             out.write(b)
                         }
                     } else {
+                        index[hash] = px
                         out.write(0xFF)
                         out.write(r)
                         out.write(g)
@@ -151,7 +152,6 @@ object QoiCodec {
                         val b = (prev and 0xFF) + db
                         val a = (prev ushr 24) and 0xFF
                         prev = (a shl 24) or (r shl 16) or (g shl 8) or b
-                        index[(r * 3 + g * 5 + b * 7 + a * 11) % 64] = prev
                     }
                     (b1 and 0xC0) == 0x80 -> {
                         val b2 = bytes[pos].toInt() and 0xFF
@@ -164,7 +164,6 @@ object QoiCodec {
                         val b = (prev and 0xFF) + db
                         val a = (prev ushr 24) and 0xFF
                         prev = (a shl 24) or (r shl 16) or (g shl 8) or b
-                        index[(r * 3 + g * 5 + b * 7 + a * 11) % 64] = prev
                     }
                     else -> {
                         run = b1 and 0x3F
@@ -212,8 +211,9 @@ object GifEncoder {
             }
         }
         val palette = medianCutPalette(pixels, 256)
-        val tableSize = nextPowerOfTwo(palette.size.coerceAtLeast(2))
-        val sizeCode = log2Int(tableSize) - 1
+        val minCodeSize = minOf(8, maxOf(2, log2Int(nextPowerOfTwo(palette.size.coerceAtLeast(2)))))
+        val tableSize = 1 shl minCodeSize
+        val sizeCode = minCodeSize - 1
         val indices = ByteArray(pixels.size)
         val cache = HashMap<Int, Int>(palette.size * 2)
         for (i in pixels.indices) {
@@ -221,7 +221,6 @@ object GifEncoder {
             val idx = cache.getOrPut(rgb) { nearestPaletteIndex(rgb, palette) }
             indices[i] = idx.toByte()
         }
-        val minCodeSize = maxOf(2, log2Int(tableSize))
         val compressed = lzwCompress(indices, minCodeSize)
 
         val out = java.io.ByteArrayOutputStream()

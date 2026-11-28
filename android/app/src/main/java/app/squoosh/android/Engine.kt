@@ -120,17 +120,16 @@ object Engine {
             inSampleSize = if (bounds.outWidth > 0) sampleSizeFor(bounds.outWidth, bounds.outHeight, maxSize, maxSize) else 1
             inPreferredConfig = Bitmap.Config.ARGB_8888
         }
-        var bitmap: Bitmap? = null
-        try {
+        val decoded: Bitmap? = try {
             context.contentResolver.openInputStream(uri)?.use { stream ->
-                bitmap = BitmapFactory.decodeStream(stream, null, opts)
+                BitmapFactory.decodeStream(stream, null, opts)
             }
         } catch (_: Exception) {
+            null
         }
-        if (bitmap == null) {
-            val bytes = readBytes(context, uri) ?: return null
-            bitmap = QoiCodec.decode(bytes) ?: return null
-        }
+        val bitmap = decoded
+            ?: QoiCodec.decode(readBytes(context, uri) ?: return null)
+            ?: return null
         return applyExifOrientation(context, uri, bitmap)
     }
 
