@@ -1,0 +1,183 @@
+name: Android
+
+on:
+  push:
+    branches: ["arena/d3486385-squoosh-android", "dev"]
+    tags: ["v*"]
+    paths: ["android/**", ".github/workflows/android.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      # ubuntu-latest ships with the Android SDK pre-installed. We only fill in
+      # gaps instead of using a third-party setup action (those break on Node 24).
+      - name: Configure Android SDK
+        run: |
+          set -euo pipefail
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "Using SDK at $SDK"
+          if [ ! -d "$SDK" ]; then
+            echo "::error::No Android SDK on runner"
+            exit 1
+          fi
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          mkdir -p "$SDK/licenses"
+          yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
+          # Make sure the SDK levels this project compiles against are present.
+          yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" \
+            "platforms;android-34" "build-tools;34.0.0" >/dev/null 2>&1 || true
+          ls "$SDK/platforms" || true
+          ls "$SDK/build-tools" || true
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
+
+      - name: Build APKs
+        working-directory: android
+        run: |
+          set -o pipefail
+          gradle assembleDebug assembleRelease --stacktrace --no-daemon 2>&1 | tee /tmp/gradle.log
+
+      # Compiler errors are surfaced as annotations so they are visible from the
+      # API even when the raw job log is unavailable.
+      - name: Report build errors
+        if: failure()
+        run: |
+          if [ -f /tmp/gradle.log ]; then
+            # Emit anything that looks like a real failure so it is visible from
+            # the API even when the raw job log cannot be downloaded.
+            grep -nE "^e: |error:|ERROR|Error:|FAILURE|What went wrong|Caused by:|Execution failed|Task .*FAILED|AAPT" /tmp/gradle.log \
+              | head -n 60 \
+              | while IFS= read -r line; do
+                  line="${line//'%'/%25}"
+                  line="${line//$'\r'/}"
+                  echo "::error ::${line}"
+                done
+            echo "----- tail of gradle log -----"
+            tail -n 100 /tmp/gradle.log
+          fi
+
+      - name: Upload build log
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gradle-log
+          path: /tmp/gradle.log
+          if-no-files-found: ignore
+
+      - name: Collect APKs
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          REL=android/app/build/outputs/apk/release
+          DBG=android/app/build/outputs/apk/debug
+          # Per-ABI release builds keep the download small; the universal build
+          # is the "just works" fallback and keeps the long-standing file name.
+          cp "$REL/app-arm64-v8a-release.apk"   dist/squoosh-android-arm64.apk
+          cp "$REL/app-armeabi-v7a-release.apk" dist/squoosh-android-arm32.apk
+          cp "$REL/app-universal-release.apk"   dist/squoosh-android-release.apk
+          cp "$DBG/app-universal-debug.apk"     dist/squoosh-android-debug.apk
+          ls -lh dist/
+
+      - name: Verify APKs
+        run: |
+          set -euo pipefail
+          APK=dist/squoosh-android-arm64.apk
+          if ! unzip -l "$APK" | grep -q 'lib/arm64-v8a/libjxlcoder.so'; then
+            echo "::error::JPEG XL native library missing from the arm64 APK"
+            exit 1
+          fi
+          unzip -l "$APK" | grep 'lib/' || true
+          AAPT="$ANDROID_HOME/build-tools/34.0.0/aapt"
+          if [ -x "$AAPT" ]; then
+            "$AAPT" dump badging "$APK" | head -n 3
+          fi
+          echo "APK sizes:"
+          ls -l dist/
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: squoosh-android-apks
+          path: dist/*.apk
+          if-no-files-found: error
+
+      - name: Publish latest release
+        if: ${{ !startsWith(github.ref, 'refs/tags/') }}
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-latest
+          name: "Squoosh Android (latest)"
+          prerelease: true
+          fail_on_unmatched_files: true
+          files: dist/*.apk
+          body: |
+            ## Squoosh Android — latest build
+
+            Native Kotlin + Jetpack Compose port of [squoosh.app](https://squoosh.app).
+            100% on-device, no uploads.
+
+            ### Download
+            - `squoosh-android-arm64.apk` — release build for 64-bit phones (smallest, recommended)
+            - `squoosh-android-arm32.apk` — release build for older 32-bit phones
+            - `squoosh-android-release.apk` — universal release build (any phone, larger)
+            - `squoosh-android-debug.apk` — debug build (universal, not minified)
+
+            Install the APK directly on your phone (allow "Install unknown apps" for your browser/files app).
+
+            Built from commit ${{ github.sha }} on ${{ github.ref }}.
+
+      # A pushed version tag (v1.0.0, ...) publishes a real, stable release with
+      # the same APKs, so there is a canonical download per version.
+      - name: Publish versioned release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: "Squoosh Android ${{ github.ref_name }}"
+          fail_on_unmatched_files: true
+          files: dist/*.apk
+          body: |
+            ## Squoosh Android ${{ github.ref_name }}
+
+            Native Kotlin + Jetpack Compose port of [squoosh.app](https://squoosh.app).
+            Everything runs on the phone: no WebView, no WASM, no network.
+
+            ### What is in v1.0.0
+            - **App settings** screen: theme (system / light / dark), **OLED true black**,
+              Material You dynamic colour, defaults for format/quality/resize,
+              ask-before-removing, sample-images toggle, temp storage size + clear,
+              reset, and an About section naming the formats this phone supports.
+            - **JPEG XL is back**: bundled native codec (lossless + lossy), decode with
+              in-codec downscaling, JXL preset, honest availability in the format picker.
+            - Library / editor flow from the 1.x previews: per-image before-after compare,
+              percent resize, ZIP export, save-all, accessibility passes.
+
+            ### Download
+            - `squoosh-android-arm64.apk` — 64-bit phones (recommended, ~5 MB)
+            - `squoosh-android-arm32.apk` — older 32-bit phones
+            - `squoosh-android-release.apk` — universal release build
+            - `squoosh-android-debug.apk` — debug build
+
+            Android 8.0+ (API 26). Signed with the project's committed throw-away
+            key, so it updates over previous builds.
