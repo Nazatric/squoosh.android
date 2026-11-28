@@ -1,14 +1,19 @@
 package app.squoosh.android
 
+import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.dynamicDarkColorScheme
+import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
@@ -102,11 +107,48 @@ private val AppTypography: Typography = Typography(
     labelLarge = BaseTypography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
 )
 
+/**
+ * True-black variant of a dark scheme: OLED panels save power and the contrast
+ * looks right when the background is genuinely `#000000`. Only the neutral
+ * surfaces change - accent tones keep the Material 3 tonal relationships.
+ */
+private fun ColorScheme.withOledBlack(): ColorScheme = copy(
+    background = Color(0xFF000000),
+    surface = Color(0xFF000000),
+    surfaceContainerLowest = Color(0xFF000000),
+    surfaceContainerLow = Color(0xFF07070A),
+    surfaceContainer = Color(0xFF0D0D11),
+    surfaceContainerHigh = Color(0xFF15151A),
+    surfaceContainerHighest = Color(0xFF1D1D23),
+    surfaceVariant = Color(0xFF1F1F25),
+    onSurfaceVariant = Color(0xFFC4C1CC),
+    outline = Color(0xFF8C8894),
+    outlineVariant = Color(0xFF2C2C34),
+    scrim = Color(0xFF000000),
+)
+
 @Composable
-fun SquooshTheme(content: @Composable () -> Unit) {
-    val dark = isSystemInDarkTheme()
+fun SquooshTheme(
+    themeMode: ThemeMode = ThemeMode.SYSTEM,
+    oledBlack: Boolean = false,
+    dynamicColor: Boolean = false,
+    content: @Composable () -> Unit,
+) {
+    val context = LocalContext.current
+    val dark = when (themeMode) {
+        ThemeMode.SYSTEM -> isSystemInDarkTheme()
+        ThemeMode.LIGHT -> false
+        ThemeMode.DARK -> true
+    }
+    val base: ColorScheme = when {
+        dynamicColor && Build.VERSION.SDK_INT >= 31 ->
+            if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+
+        dark -> DarkColors
+        else -> LightColors
+    }
     MaterialTheme(
-        colorScheme = if (dark) DarkColors else LightColors,
+        colorScheme = if (dark && oledBlack) base.withOledBlack() else base,
         shapes = AppShapes,
         typography = AppTypography,
         content = content,

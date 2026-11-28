@@ -117,7 +117,11 @@ fun SettingsSheet(
                                 },
                             )
                             Text(
-                                if (available) format.note else "${format.note} · needs Android ${format.minSdk}+",
+                                if (available) {
+                                    format.note
+                                } else {
+                                    "${format.note} · ${format.unavailableReason()}"
+                                },
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )

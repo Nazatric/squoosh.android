@@ -5,9 +5,11 @@ import java.util.Locale
 
 /**
  * Output formats. Mirrors the web encoders:
- * MozJPEG -> JPEG, OxiPNG -> PNG, WebP, AVIF, Browser GIF -> GIF, QOI.
- * JPEG XL and WebP v2 have no Android platform codec (they ship as WASM on
- * the web), so they are intentionally not listed here.
+ * MozJPEG -> JPEG, OxiPNG -> PNG, WebP, AVIF, JPEG XL, Browser GIF -> GIF, QOI.
+ *
+ * JPEG XL has no platform codec, so it is bundled natively (see [JxlSupport]);
+ * WebP v2 only ever shipped as WASM and has no native implementation, so it is
+ * the one format that is honestly absent.
  */
 enum class OutputFormat(
     val label: String,
@@ -23,11 +25,26 @@ enum class OutputFormat(
     PNG("PNG", "png", "image/png", 100, false, true, 26, "Lossless, keeps transparency"),
     WEBP("WebP", "webp", "image/webp", 75, true, true, 26, "Best size for quality"),
     AVIF("AVIF", "avif", "image/avif", 50, true, false, 31, "Smallest files"),
+    JXL("JPEG XL", "jxl", "image/jxl", 80, true, true, 26, "Best quality per byte"),
     GIF("GIF", "gif", "image/gif", 100, false, false, 26, "256 colours, still frame"),
     QOI("QOI", "qoi", "image/qoi", 100, false, true, 26, "Fast lossless format"),
     ;
 
-    fun isAvailable(): Boolean = Build.VERSION.SDK_INT >= minSdk
+    /**
+     * True when this build can actually produce the format on this device.
+     * JXL is bundled, but the native library is per-ABI and is probed once.
+     */
+    fun isAvailable(): Boolean = when (this) {
+        JXL -> Build.VERSION.SDK_INT >= minSdk && JxlSupport.available
+        else -> Build.VERSION.SDK_INT >= minSdk
+    }
+
+    /** Why a format is greyed out, or null when it is ready to use. */
+    fun unavailableReason(): String? = when {
+        isAvailable() -> null
+        this == JXL -> "Not supported by this device's CPU"
+        else -> "Needs Android ${minSdk}+"
+    }
 }
 
 /** Resize kernels, matching the web worker methods (HQX is pixel-art only and omitted). */
@@ -91,6 +108,7 @@ val PRESETS: List<Preset> = listOf(
     Preset("Smallest", EncodeSettings(OutputFormat.WEBP, 50)),
     Preset("Photo", EncodeSettings(OutputFormat.JPEG, 85)),
     Preset("AVIF", EncodeSettings(OutputFormat.AVIF, 50)),
+    Preset("JXL", EncodeSettings(OutputFormat.JXL, 80)),
     Preset("Lossless", EncodeSettings(OutputFormat.WEBP, 100, lossless = true)),
 )
 

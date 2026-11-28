@@ -202,6 +202,30 @@ class SquooshViewModel : ViewModel() {
 
     // ------------------------------------------------------------ settings
 
+    private var startupDefaultsApplied = false
+
+    /**
+     * Seeds the encode settings from the saved app defaults. Runs once per
+     * process when the app opens, and again (with [force]) when the user asks
+     * the settings screen to apply the defaults right away.
+     */
+    fun applyDefaults(defaults: EncodeSettings, force: Boolean = false) {
+        if (startupDefaultsApplied && !force) return
+        startupDefaultsApplied = true
+        _state.update { s ->
+            if (force) {
+                s.copy(
+                    settings = defaults,
+                    results = emptyMap(),
+                    previewBitmap = null,
+                    previewForId = null,
+                )
+            } else {
+                s.copy(settings = defaults)
+            }
+        }
+    }
+
     fun updateSettings(settings: EncodeSettings) {
         _state.update { s ->
             // A changed setting means the stored result no longer describes what
@@ -241,6 +265,11 @@ class SquooshViewModel : ViewModel() {
 
     fun clearMessage() {
         _state.update { it.copy(message = null) }
+    }
+
+    /** Surfaces a one-off confirmation in the current screen's snackbar. */
+    fun showMessage(text: String) {
+        _state.update { it.copy(message = text) }
     }
 
     // ------------------------------------------------------------ compressing

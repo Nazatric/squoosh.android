@@ -30,6 +30,7 @@ import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.DeleteSweep
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.PhotoLibrary
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
@@ -56,7 +57,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 
 @Composable
-fun SquooshApp(viewModel: SquooshViewModel = viewModel()) {
+fun SquooshApp(
+    appSettings: AppSettings,
+    viewModel: SquooshViewModel = viewModel(),
+) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -104,18 +108,38 @@ fun SquooshApp(viewModel: SquooshViewModel = viewModel()) {
         }
     }
 
-    // System back: leave the editor first, then let Android close the app.
-    BackHandler(enabled = state.screen == Screen.EDITOR) { viewModel.closeEditor() }
+    // Saved app defaults seed the encode settings once per launch.
+    LaunchedEffect(Unit) { viewModel.applyDefaults(appSettings.defaultEncodeSettings()) }
 
     var showSettings by remember { mutableStateOf(false) }
+    var showAppSettings by remember { mutableStateOf(false) }
     var confirmClearAll by remember { mutableStateOf(false) }
     var pendingDeleteId by remember { mutableStateOf<String?>(null) }
 
-    when {
+    // System back: leave app settings, then the editor, then let Android close.
+    BackHandler(enabled = showAppSettings) { showAppSettings = false }
+    BackHandler(enabled = !showAppSettings && state.screen == Screen.EDITOR) {
+        viewModel.closeEditor()
+    }
+
+    if (showAppSettings) {
+        SettingsScreen(
+            appSettings = appSettings,
+            snackbarHostState = snackbarHostState,
+            onBack = { showAppSettings = false },
+            onApplyDefaults = {
+                viewModel.applyDefaults(appSettings.defaultEncodeSettings(), force = true)
+                viewModel.showMessage("Defaults applied to this session")
+            },
+            onMessage = viewModel::showMessage,
+        )
+    } else when {
         state.images.isEmpty() -> StartScreen(
             snackbarHostState = snackbarHostState,
+            offerSamples = appSettings.offerSamples,
             onPick = { pickLauncher.launch(arrayOf("image/*")) },
             onSamples = { viewModel.addSamples(context) },
+            onOpenAppSettings = { showAppSettings = true },
         )
 
         state.screen == Screen.EDITOR && state.selected != null -> EditorScreen(
@@ -128,16 +152,24 @@ fun SquooshApp(viewModel: SquooshViewModel = viewModel()) {
             onOpenSettings = { showSettings = true },
             onSave = { saveWithPermission { viewModel.saveSelected(context) } },
             onShare = { viewModel.shareSelected(context) },
-            onRequestDelete = { pendingDeleteId = state.selectedId },
+            onRequestDelete = {
+                val id = state.selectedId
+                if (id != null) {
+                    if (appSettings.askBeforeRemoving) pendingDeleteId = id else viewModel.remove(id)
+                }
+            },
         )
 
         else -> HomeScreen(
             state = state,
             snackbarHostState = snackbarHostState,
             onAdd = { pickLauncher.launch(arrayOf("image/*")) },
-            onRequestClear = { confirmClearAll = true },
+            onRequestClear = {
+                if (appSettings.askBeforeRemoving) confirmClearAll = true else viewModel.clearAll()
+            },
             onOpen = { viewModel.openEditor(context, it) },
             onOpenSettings = { showSettings = true },
+            onOpenAppSettings = { showAppSettings = true },
             onCompressAll = { viewModel.processAll(context) },
             onExportZip = { zipLauncher.launch("squoosh-batch.zip") },
             onSaveAll = { saveWithPermission { viewModel.saveAll(context) } },
@@ -211,8 +243,10 @@ fun SquooshApp(viewModel: SquooshViewModel = viewModel()) {
 @Composable
 private fun StartScreen(
     snackbarHostState: SnackbarHostState,
+    offerSamples: Boolean,
     onPick: () -> Unit,
     onSamples: () -> Unit,
+    onOpenAppSettings: () -> Unit,
 ) {
     Scaffold(
         contentWindowInsets = WindowInsets.safeDrawing,
@@ -270,16 +304,30 @@ private fun StartScreen(
                     Spacer(Modifier.size(10.dp))
                     Text("Choose images", style = MaterialTheme.typography.titleSmall)
                 }
-                OutlinedButton(
-                    onClick = onSamples,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(52.dp),
-                    shape = CircleShape,
+                if (offerSamples) {
+                    OutlinedButton(
+                        onClick = onSamples,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(52.dp),
+                        shape = CircleShape,
+                    ) {
+                        Icon(Icons.Rounded.PhotoLibrary, contentDescription = null)
+                        Spacer(Modifier.size(10.dp))
+                        Text("Try the sample images")
+                    }
+                }
+                TextButton(
+                    onClick = onOpenAppSettings,
+                    modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Icon(Icons.Rounded.PhotoLibrary, contentDescription = null)
-                    Spacer(Modifier.size(10.dp))
-                    Text("Try the sample images")
+                    Icon(
+                        Icons.Rounded.Settings,
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp),
+                    )
+                    Spacer(Modifier.size(8.dp))
+                    Text("App settings")
                 }
                 Spacer(Modifier.size(16.dp))
                 Row(
@@ -301,7 +349,7 @@ private fun StartScreen(
                     )
                 }
                 Text(
-                    "JPEG · PNG · WebP · AVIF · GIF · QOI",
+                    "JPEG · PNG · WebP · AVIF · JPEG XL · GIF · QOI",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
                 )

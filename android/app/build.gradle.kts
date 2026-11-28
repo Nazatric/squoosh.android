@@ -12,8 +12,8 @@ android {
         applicationId = "app.squoosh.android"
         minSdk = 26
         targetSdk = 34
-        versionCode = 4
-        versionName = "1.3.0"
+        versionCode = 5
+        versionName = "1.0.0"
         resourceConfigurations += listOf("en")
     }
 
@@ -51,6 +51,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
@@ -69,4 +70,9 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.4")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
     implementation("androidx.exifinterface:exifinterface:1.3.7")
+
+    // JPEG XL: the same codec family squoosh.app ships as WASM (jxl-rs), here as
+    // a native .so per ABI. Single dependency, no transitive Compose/network libs.
+    // 2.3.0 is the newest release that targets compileSdk 34 (our stack).
+    implementation("io.github.awxkee:jxl-coder:2.3.0")
 }

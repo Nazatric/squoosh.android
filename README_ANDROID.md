@@ -17,10 +17,14 @@ Latest APK (auto-built by GitHub Actions on every push):
 Install the APK directly on your phone (allow "Install unknown apps" for
 your browser/files app). Requires Android 8.0+ (API 26+).
 
-Current version: **1.3.0**. Builds are signed with a committed, throw-away
-keystore (`android/keystore/squoosh.p12`), so every future CI build installs
-as an update over the previous one. If you installed 1.0.0, uninstall it once —
-that build was signed with an ephemeral key.
+Current version: **1.0.0 — the first stable release**. The 1.1–1.3 builds were
+previews of the same app; 1.0.0 rolls them up, restores JPEG XL and adds the app
+settings screen. It keeps a higher `versionCode`, so it installs straight over
+any preview build without uninstalling.
+
+Builds are signed with a committed, throw-away keystore
+(`android/keystore/squoosh.p12`), so every future CI build installs as an update
+over the previous one.
 
 Not for Play Store upload; a store release needs a private upload key.
 
@@ -34,16 +38,17 @@ Parity with the Squoosh web app:
 | OxiPNG encoder | PNG encoder (lossless) |
 | WebP encoder | WebP lossy/lossless (default 75) |
 | AVIF encoder | AVIF output when the device exposes an AVIF `CompressFormat` (Android 12+), otherwise a clear error |
+| JPEG XL encoder/decoder | Bundled native JPEG XL codec (`jxl-coder`, the same `jxl-rs` family the web app uses), lossy + lossless, decode with in-codec downscaling |
 | Browser GIF encoder | GIF89a encoder (pure Kotlin LZW) |
 | QOI encoder/decoder | QOI encoder/decoder (pure Kotlin) |
-| Decoders (JPEG/PNG/WebP/GIF/BMP/AVIF) | Platform decoders + QOI |
+| Decoders (JPEG/PNG/WebP/GIF/BMP/AVIF) | Platform decoders + JXL + QOI |
 | Resize (triangle/catrom/mitchell/lanczos3) | Same kernels, separable resampler |
 | Reduce palette (quantize) | Median-cut + Floyd–Steinberg dither |
 | Rotate (0/90/180/270) | Same |
 | Before/after compare slider | Same (drag divider) |
 | Size/savings readout | Same (+ elapsed time) |
 | Save / download | Save to gallery (Pictures/Squoosh) + share sheet |
-| JPEG XL, WebP v2 | Decode-only (no public Android encoder; web ships WASM codecs) |
+| WebP v2 | Not implemented: it only ever existed as a WASM build, and the format picker says so instead of hiding it |
 
 ## Using it
 
@@ -73,9 +78,27 @@ Two screens, so navigation behaves the way Android users expect:
 - Bottom panel: before → after sizes, the `−77%` figure in display type, the
   Compress button and Save/Share.
 
-**Settings** open in a Material 3 modal bottom sheet: presets, format rows with
-descriptions, a Smaller/Balanced/Best segmented control plus slider, resize with
-aspect-locked fields, rotation segmented control and palette reduction.
+**Output settings** open in a Material 3 modal bottom sheet: presets (now
+including *JXL*), format rows with descriptions, a Smaller/Balanced/Best
+segmented control plus slider, resize with aspect-locked fields, rotation
+segmented control and palette reduction. Formats this device cannot produce are
+shown greyed out with the reason, never silently hidden.
+
+**App settings** are a full screen of their own (reachable from the card on the
+library screen and from the start screen; system back and the toolbar arrow both
+leave it):
+
+- **Appearance** — theme *System / Light / Dark*, an **OLED black** mode that
+  turns the dark theme's surfaces true `#000000`, and **dynamic colour**
+  (Material You) on Android 12+.
+- **Defaults for new images** — default format (with honest availability for
+  every codec), default quality, default resize percentage, and
+  *Use these defaults right now* to apply them to the current session.
+- **Behaviour** — *Ask before removing* (confirmation dialogs) and
+  *Offer sample images* on the start screen.
+- **Storage** — the size of the app's temporary files, a clear action, and a
+  *Reset all settings* button.
+- **About** — version, the formats this phone supports, and the privacy note.
 
 Resize is **percent-based by default** (25/50/75/100 or a slider), so a batch
 of differently sized photos is scaled consistently; switch to *Exact size* when
@@ -104,7 +127,11 @@ QoL extras the web app doesn't have:
   panda photo, the artwork and a device screenshot — bundled so you can try the
   app (and bulk mode) without picking a file.
 - **EXIF orientation** auto-applied; large photos are downsampled on decode
-  to avoid OOM; dark/light theme follows the system.
+  to avoid OOM (JPEG XL is downscaled inside the codec).
+- **Theming**: follows the system by default, with a manual override, OLED
+  true-black surfaces and Material You colours.
+- **App settings** persist across launches (SharedPreferences — no extra
+  dependency, no startup cost).
 
 ## Fully offline
 
@@ -114,7 +141,8 @@ cannot reach the network. There is no analytics, no crash reporting and no ads.
 
 ## How it stays small and fast
 
-- No WebView, no WASM runtime, no image-loading library — one 1.1 MB APK.
+- No WebView, no WASM runtime, no image-loading library — a single APK that
+  stays under 6 MB even with the four-ABI JPEG XL native codec.
 - Decoding is bounds-first with `inSampleSize`, so a 50 MP photo never
   allocates a full-resolution buffer just to make a thumbnail.
 - Resizing is a separable, scale-aware resampler (Lanczos3 by default) run in
@@ -139,18 +167,21 @@ to the `android-latest` release.
 ```
 android/app/src/main/java/app/squoosh/android/
   MainActivity.kt  — entry point + theme
-  App.kt           — Compose UI (single scroll screen, compare view, bulk)
+  MainActivity.kt  — entry point, wires the saved theme into Compose
+  App.kt           — root shell: navigation, file pickers, snackbars, dialogs
   ViewModel.kt     — state, single + batch processing (coroutines)
   Engine.kt        — decode/resize/rotate/quantize/encode pipeline
   Codecs.kt        — pure-Kotlin QOI + GIF89a codecs
-  Formats.kt       — formats, settings, presets
-  App.kt           — root shell: navigation, file pickers, snackbars
+  Jxl.kt           — guarded wrapper around the bundled JPEG XL codec
+  Formats.kt       — formats, settings, presets, availability reasons
   HomeScreen.kt    — library grid, savings summary, export row
   EditorScreen.kt  — before/after editor with prev/next
   SettingsSheet.kt — bottom sheet with all encode options
+  SettingsScreen.kt— app settings (theme, defaults, behaviour, storage, about)
+  AppSettings.kt   — persisted app settings (SharedPreferences + Compose state)
   CompareView.kt   — letterboxed comparison slider (handle-only drags)
   Components.kt    — shared small composables
-  Theme.kt         — Material 3 color/shape/type (expressive treatment)
+  Theme.kt         — Material 3 color/shape/type, OLED + dynamic colour
 assets/sample_*.jpg|png — the squoosh.app demo images
 res/mipmap-*          — launcher icon from the official Squoosh artwork
 keystore/squoosh.p12    — throw-away signing key for sideloadable updates
@@ -158,6 +189,6 @@ keystore/squoosh.p12    — throw-away signing key for sideloadable updates
 
 ## Roadmap
 
-- JPEG XL / WebP v2 via native libjxl/libwp2 (JNI) if platform support lands.
+- WebP v2 / JPEG XL v3 features (gain maps) as the native codecs mature.
 - Animated GIF/WebP input (first frame only today).
 - Animated GIF/WebP output (input is first-frame only today).

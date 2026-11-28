@@ -97,6 +97,11 @@ object Engine {
                 if (qoi != null) {
                     w = qoi.first
                     h = qoi.second
+                } else {
+                    JxlSupport.dimensions(bytes)?.let { (jw, jh) ->
+                        w = jw
+                        h = jh
+                    }
                 }
             }
         }
@@ -128,13 +133,18 @@ object Engine {
             null
         }
         val bitmap = decoded
-            ?: QoiCodec.decode(readBytes(context, uri) ?: return null)
+            ?: run {
+                val bytes = readBytes(context, uri) ?: return null
+                // JPEG XL is bundled, not platform-provided; QOI is pure Kotlin.
+                JxlSupport.decodeSampled(bytes, maxSize) ?: QoiCodec.decode(bytes)
+            }
             ?: return null
         return applyExifOrientation(context, uri, bitmap)
     }
 
     fun decodeBytes(bytes: ByteArray): Bitmap? {
         BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.let { return it }
+        JxlSupport.decodeSampled(bytes, Int.MAX_VALUE)?.let { return it }
         return QoiCodec.decode(bytes)
     }
 
@@ -452,6 +462,10 @@ object Engine {
             }
             OutputFormat.QOI -> {
                 out.write(QoiCodec.encode(bitmap))
+                true
+            }
+            OutputFormat.JXL -> {
+                out.write(JxlSupport.encode(bitmap, settings.quality, settings.lossless))
                 true
             }
         }
