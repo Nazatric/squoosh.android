@@ -118,7 +118,7 @@ fun SettingsScreen(
                         ThemeMode.entries.forEachIndexed { index, mode ->
                             SegmentedButton(
                                 selected = appSettings.themeMode == mode,
-                                onClick = { appSettings.setThemeMode(mode) },
+                                onClick = { appSettings.updateThemeMode(mode) },
                                 shape = SegmentedButtonDefaults.itemShape(
                                     index = index,
                                     count = ThemeMode.entries.size,
@@ -147,7 +147,7 @@ fun SettingsScreen(
                         "Pure black surfaces instead of dark grey. Saves power on OLED screens."
                     },
                     checked = appSettings.oledBlack,
-                    onCheckedChange = { appSettings.setOledBlack(it) },
+                    onCheckedChange = { appSettings.updateOledBlack(it) },
                 )
 
                 ToggleRow(
@@ -159,7 +159,7 @@ fun SettingsScreen(
                     },
                     checked = appSettings.dynamicColor && appSettings.supportsDynamicColor,
                     enabled = appSettings.supportsDynamicColor,
-                    onCheckedChange = { appSettings.setDynamicColor(it) },
+                    onCheckedChange = { appSettings.updateDynamicColor(it) },
                 )
             }
 
@@ -180,9 +180,9 @@ fun SettingsScreen(
                                 selected = appSettings.defaultFormat == format,
                                 enabled = format.isAvailable(),
                                 onClick = {
-                                    appSettings.setDefaultFormat(format)
+                                    appSettings.updateDefaultFormat(format)
                                     if (!format.supportsQuality) {
-                                        appSettings.setDefaultQuality(format.defaultQuality)
+                                        appSettings.updateDefaultQuality(format.defaultQuality)
                                     }
                                 },
                             )
@@ -211,7 +211,7 @@ fun SettingsScreen(
                         }
                         Slider(
                             value = appSettings.defaultQuality.toFloat(),
-                            onValueChange = { appSettings.setDefaultQuality(it.roundToInt()) },
+                            onValueChange = { appSettings.updateDefaultQuality(it.roundToInt()) },
                             valueRange = 1f..100f,
                             steps = 98,
                         )
@@ -228,7 +228,7 @@ fun SettingsScreen(
                         title = "Resize by default",
                         subtitle = "Shrinks new images before compressing.",
                         checked = appSettings.defaultResize,
-                        onCheckedChange = { appSettings.setDefaultResize(it) },
+                        onCheckedChange = { appSettings.updateDefaultResize(it) },
                     )
                     if (appSettings.defaultResize) {
                         Row(
@@ -245,7 +245,7 @@ fun SettingsScreen(
                         }
                         Slider(
                             value = appSettings.defaultResizePercent.toFloat(),
-                            onValueChange = { appSettings.setDefaultResizePercent(it.roundToInt()) },
+                            onValueChange = { appSettings.updateDefaultResizePercent(it.roundToInt()) },
                             valueRange = 5f..100f,
                             steps = 94,
                         )
@@ -266,13 +266,13 @@ fun SettingsScreen(
                     title = "Ask before removing",
                     subtitle = "Confirms before clearing the list or dropping one image.",
                     checked = appSettings.askBeforeRemoving,
-                    onCheckedChange = { appSettings.setAskBeforeRemoving(it) },
+                    onCheckedChange = { appSettings.updateAskBeforeRemoving(it) },
                 )
                 ToggleRow(
                     title = "Offer sample images",
                     subtitle = "Shows the demo images on the start screen.",
                     checked = appSettings.offerSamples,
-                    onCheckedChange = { appSettings.setOfferSamples(it) },
+                    onCheckedChange = { appSettings.updateOfferSamples(it) },
                 )
             }
 

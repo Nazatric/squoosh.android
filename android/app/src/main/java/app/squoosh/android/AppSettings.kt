@@ -62,48 +62,48 @@ class AppSettings(context: Context) {
         ThemeMode.DARK -> true
     }
 
-    fun setThemeMode(mode: ThemeMode) {
+    fun updateThemeMode(mode: ThemeMode) {
         themeMode = mode
         prefs.edit().putString(KEY_THEME, mode.name).apply()
     }
 
-    fun setOledBlack(value: Boolean) {
+    fun updateOledBlack(value: Boolean) {
         oledBlack = value
         prefs.edit().putBoolean(KEY_OLED, value).apply()
     }
 
-    fun setDynamicColor(value: Boolean) {
+    fun updateDynamicColor(value: Boolean) {
         dynamicColor = value
         prefs.edit().putBoolean(KEY_DYNAMIC, value).apply()
     }
 
-    fun setOfferSamples(value: Boolean) {
+    fun updateOfferSamples(value: Boolean) {
         offerSamples = value
         prefs.edit().putBoolean(KEY_SAMPLES, value).apply()
     }
 
-    fun setAskBeforeRemoving(value: Boolean) {
+    fun updateAskBeforeRemoving(value: Boolean) {
         askBeforeRemoving = value
         prefs.edit().putBoolean(KEY_ASK_REMOVE, value).apply()
     }
 
-    fun setDefaultFormat(format: OutputFormat) {
+    fun updateDefaultFormat(format: OutputFormat) {
         defaultFormat = format
         prefs.edit().putString(KEY_FORMAT, format.name).apply()
     }
 
-    fun setDefaultQuality(quality: Int) {
+    fun updateDefaultQuality(quality: Int) {
         val clamped = quality.coerceIn(1, 100)
         defaultQuality = clamped
         prefs.edit().putInt(KEY_QUALITY, clamped).apply()
     }
 
-    fun setDefaultResize(enabled: Boolean) {
+    fun updateDefaultResize(enabled: Boolean) {
         defaultResize = enabled
         prefs.edit().putBoolean(KEY_RESIZE, enabled).apply()
     }
 
-    fun setDefaultResizePercent(percent: Int) {
+    fun updateDefaultResizePercent(percent: Int) {
         val clamped = percent.coerceIn(5, 100)
         defaultResizePercent = clamped
         prefs.edit().putInt(KEY_RESIZE_PERCENT, clamped).apply()
