@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Support Squoosh for Android</title>
+<meta name="description" content="Squoosh for Android is free, ad-free and fully offline. Send a thank-you over UPI.">
+<meta name="theme-color" content="#0B0B10">
+<link rel="icon" href="support/icon.png">
+<style>
+  :root {
+    --bg: #0B0B10;
+    --surface: #15151D;
+    --surface-2: #1E1E28;
+    --text: #EDEAF4;
+    --muted: #A8A4B8;
+    --accent: #C6BEFF;
+    --accent-strong: #6C5CE7;
+    --accent-ink: #17103F;
+    --radius: 28px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background:
+      radial-gradient(1100px 520px at 50% -180px, rgba(108, 92, 231, 0.38), transparent 70%),
+      var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100svh;
+    display: flex;
+    justify-content: center;
+    padding: 32px 16px 48px;
+  }
+  main {
+    width: 100%;
+    max-width: 460px;
+    background: var(--surface);
+    border: 1px solid rgba(198, 190, 255, 0.12);
+    border-radius: var(--radius);
+    padding: 28px 22px 24px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  }
+  .head { display: flex; gap: 14px; align-items: center; }
+  .head img {
+    width: 56px; height: 56px;
+    border-radius: 18px;
+    background: #3D3F3F;
+    flex: none;
+  }
+  h1 {
+    font-size: 1.4rem;
+    line-height: 1.2;
+    margin: 0;
+    letter-spacing: -0.01em;
+  }
+  .head p { margin: 2px 0 0; color: var(--muted); font-size: 0.85rem; }
+  .lede {
+    margin: 18px 0 22px;
+    font-size: 0.98rem;
+    color: var(--text);
+  }
+  .lede strong { color: var(--accent); font-weight: 600; }
+
+  .label {
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0 0 8px;
+  }
+
+  .amounts { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+  .amounts button {
+    flex: 1 1 0;
+    min-width: 72px;
+    min-height: 48px;
+    padding: 0 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(198, 190, 255, 0.18);
+    background: var(--surface-2);
+    color: var(--text);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 160ms ease, color 160ms ease, border-color 160ms ease;
+  }
+  .amounts button[aria-pressed="true"] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
+  .amounts button:focus-visible,
+  .pay:focus-visible,
+  .copy:focus-visible,
+  a:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  .qr {
+    display: flex;
+    justify-content: center;
+    margin: 0 0 20px;
+  }
+  .qr img {
+    width: 220px;
+    height: 220px;
+    background: #fff;
+    padding: 12px;
+    border-radius: 24px;
+    image-rendering: pixelated;
+  }
+
+  .idrow {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--surface-2);
+    border: 1px solid rgba(198, 190, 255, 0.14);
+    border-radius: 18px;
+    padding: 8px 8px 8px 16px;
+    margin-bottom: 14px;
+  }
+  .idrow code {
+    flex: 1;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 1rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .copy {
+    min-height: 44px;
+    padding: 0 18px;
+    border-radius: 14px;
+    border: 0;
+    background: rgba(198, 190, 255, 0.16);
+    color: var(--accent);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    flex: none;
+  }
+
+  .pay {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 56px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #7B6CF6, var(--accent-strong));
+    color: #fff;
+    font-weight: 700;
+    font-size: 1.02rem;
+    text-decoration: none;
+    margin-bottom: 12px;
+  }
+  .hint { margin: 0 0 22px; color: var(--muted); font-size: 0.85rem; }
+
+  .safety {
+    margin: 0 0 20px;
+    padding: 14px 16px;
+    border-radius: 18px;
+    background: rgba(198, 190, 255, 0.07);
+    border: 1px solid rgba(198, 190, 255, 0.12);
+    color: var(--muted);
+    font-size: 0.82rem;
+  }
+  .safety strong { color: var(--text); }
+
+  footer {
+    border-top: 1px solid rgba(198, 190, 255, 0.12);
+    padding-top: 16px;
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    font-size: 0.86rem;
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+
+  .sr {
+    position: absolute;
+    width: 1px; height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="head">
+    <img src="support/icon.png" alt="">
+    <div>
+      <h1>Support Squoosh for Android</h1>
+      <p>by Nazakat</p>
+    </div>
+  </div>
+
+  <p class="lede">
+    The app is <strong>free, ad-free and fully offline</strong> — no accounts, no
+    tracking, not even the internet permission. If it saved you some megabytes,
+    a thank-you over UPI is always welcome.
+  </p>
+
+  <p class="label" id="amount-label">Amount</p>
+  <div class="amounts" role="group" aria-labelledby="amount-label">
+    <button type="button" data-amount="0" aria-pressed="true">Any</button>
+    <button type="button" data-amount="50" aria-pressed="false">₹50</button>
+    <button type="button" data-amount="100" aria-pressed="false">₹100</button>
+    <button type="button" data-amount="250" aria-pressed="false">₹250</button>
+  </div>
+
+  <div class="qr">
+    <img src="support/upi-qr.png" alt="UPI QR code that pays nazaqat@fam">
+  </div>
+
+  <div class="idrow">
+    <code id="upi">nazaqat@fam</code>
+    <button class="copy" id="copy" type="button">Copy</button>
+  </div>
+
+  <a class="pay" id="pay" href="upi://pay?pa=nazaqat%40fam&amp;pn=Nazakat&amp;cu=INR">
+    Open UPI app
+  </a>
+
+  <p class="hint">
+    Works with Google Pay, PhonePe, Paytm, FamPay and other UPI apps. On a
+    computer, scan the QR with your phone instead.
+  </p>
+
+  <p class="safety">
+    <strong>Straight to the UPI ID above</strong> — GitHub never touches the
+    money. Never approve a UPI <em>collect request</em> you did not start, and
+    never share an OTP with anyone, including someone offering a “refund”.
+  </p>
+
+  <footer>
+    <a href="https://github.com/Nazatric/squoosh.android">Source code</a>
+    <a href="https://github.com/Nazatric/squoosh.android/releases/latest">Download the app</a>
+    <a href="https://github.com/Nazatric/squoosh.android/blob/dev/README_ANDROID.md">Docs</a>
+  </footer>
+
+  <p class="sr" id="status" role="status" aria-live="polite"></p>
+</main>
+
+<script>
+  (function () {
+    var UPI_ID = "nazaqat@fam";
+    var NAME = "Nazakat";
+    var base = "upi://pay?pa=" + encodeURIComponent(UPI_ID) + "&pn=" + encodeURIComponent(NAME) + "&cu=INR";
+    var pay = document.getElementById("pay");
+    var buttons = Array.prototype.slice.call(document.querySelectorAll(".amounts button"));
+    var status = document.getElementById("status");
+
+    function select(button) {
+      buttons.forEach(function (b) { b.setAttribute("aria-pressed", String(b === button)); });
+      var amount = button.getAttribute("data-amount");
+      pay.href = Number(amount) > 0 ? base + "&am=" + amount : base;
+    }
+    buttons.forEach(function (button) {
+      button.addEventListener("click", function () { select(button); });
+    });
+
+    document.getElementById("copy").addEventListener("click", function () {
+      var done = function () {
+        status.textContent = "UPI ID copied";
+        var button = document.getElementById("copy");
+        button.textContent = "Copied";
+        setTimeout(function () { button.textContent = "Copy"; }, 1600);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(UPI_ID).then(done, fallback);
+      } else {
+        fallback();
+      }
+      function fallback() {
+        var input = document.createElement("input");
+        input.value = UPI_ID;
+        input.setAttribute("readonly", "");
+        input.style.position = "fixed";
+        input.style.opacity = "0";
+        document.body.appendChild(input);
+        input.select();
+        try { document.execCommand("copy"); done(); } catch (e) { status.textContent = "Copy failed — the ID is " + UPI_ID; }
+        document.body.removeChild(input);
+      }
+    });
+  })();
+</script>
+</body>
+</html>
