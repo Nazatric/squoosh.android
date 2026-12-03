@@ -145,28 +145,17 @@ QoL extras the web app doesn't have:
 ## Support this project
 
 Squoosh for Android is free, has no ads, no telemetry and no network permission.
-If it saved you some megabytes and you feel like saying thanks, you can send a
-little over UPI (India):
+If it saved you some megabytes, a chai-sized UPI tip is lovely — and completely
+optional.
 
-**UPI ID:** `nazaqat@fam`
+**[Open the donate page →](https://nazatric.github.io/squoosh.android/)**
+&nbsp;·&nbsp; UPI ID `nazaqat@fam`
 
-<img src="docs/support/upi-qr.png" alt="UPI QR code for nazaqat@fam" width="220">
+<img src="docs/support/upi-qr.png" alt="UPI QR code for nazaqat@fam" width="200">
 
-Scan the QR with any UPI app (GPay, PhonePe, Paytm, FamPay, …) or type the ID
-into the app's "pay to UPI ID" field. Any amount, one time, no strings.
-
-Two honest notes:
-
-- Being public, a UPI ID can attract **collect-request scams** (a request that
-  asks *you* to approve a payment). Only send/receive what you started, and
-  never approve a collect request or share an OTP with anyone, including
-  someone claiming to "refund" a donation.
-- GitHub's own Sponsor button has no UPI platform, so it points here
-  (`.github/FUNDING.yml` → `custom`); the button is a shortcut to this section,
-  not a payment processor.
-
-Donations don't buy priority support — the app stays fully offline, and the
-whole source stays in this repository.
+Scan the QR with any UPI app, tap the Sponsor button on this repository, or
+just pay to the ID above. Pick ₹49 / ₹99 / ₹199 on the donate page and the QR
+and the "open UPI app" button both fill that amount in.
 
 ## Fully offline
 

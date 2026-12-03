@@ -9,9 +9,9 @@
 ### Support
 
 The Android port is free, ad-free and fully offline. If it saved you some
-megabytes, a thank-you over UPI is always welcome: **`nazaqat@fam`**
-([QR code and details](README_ANDROID.md#support-this-project)). Only send what
-you want to — and never approve a UPI collect request you didn't start.
+megabytes, a thank-you over UPI is always welcome: **`nazaqat@fam`** —
+[donate page](https://nazatric.github.io/squoosh.android/) ·
+[QR and details](README_ANDROID.md#support-this-project).
 
 # Privacy
 
