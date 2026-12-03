@@ -219,14 +219,23 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 7px 7px 7px 16px;
+    padding: 7px;
     margin-bottom: 12px;
     border-radius: 18px;
     background: var(--surface-soft);
     border: 1px solid var(--line);
   }
+  .upi-app {
+    flex: none;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    display: block;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+  }
   .idrow code {
     flex: 1;
+    padding-left: 2px;
     min-width: 0;
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 0.98rem;
@@ -275,6 +284,7 @@
     font-size: 0.82rem;
     color: var(--muted);
   }
+  .pay-note strong { color: var(--text); font-weight: 650; }
 
   footer {
     display: flex;
@@ -348,6 +358,7 @@
   </div>
 
   <div class="idrow">
+    <img class="upi-app" src="support/fampay.png" alt="FamPay">
     <code id="upi">nazaqat@fam</code>
     <button class="copy" id="copy" type="button">Copy ID</button>
   </div>
@@ -358,7 +369,10 @@
     </svg>
     Open UPI app &amp; pay
   </a>
-  <p class="pay-note">Google Pay, PhonePe, Paytm, FamPay — whatever you already use.</p>
+  <p class="pay-note">
+    This ID lives in <strong>FamPay</strong> — but Google Pay, PhonePe, Paytm and
+    any other UPI app can pay it too.
+  </p>
 
   <footer>
     <a href="https://github.com/Nazatric/squoosh.android">Source code</a>
