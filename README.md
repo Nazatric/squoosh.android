@@ -6,6 +6,13 @@
 > port of Squoosh — see [README_ANDROID.md](README_ANDROID.md). It is free and
 > offline; if it helped you, you can [support it](README_ANDROID.md#support-this-project).
 
+### Support
+
+The Android port is free, ad-free and fully offline. If it saved you some
+megabytes, a thank-you over UPI is always welcome: **`nazaqat@fam`**
+([QR code and details](README_ANDROID.md#support-this-project)). Only send what
+you want to — and never approve a UPI collect request you didn't start.
+
 # Privacy
 
 Squoosh does not send your image to a server. All image compression processes locally.
