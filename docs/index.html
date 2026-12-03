@@ -3,183 +3,294 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Support Squoosh for Android</title>
+<title>Say thanks · Squoosh for Android</title>
 <meta name="description" content="Squoosh for Android is free, ad-free and fully offline. Send a thank-you over UPI.">
-<meta name="theme-color" content="#0B0B10">
+<meta name="theme-color" content="#07070B">
+<meta property="og:title" content="Say thanks · Squoosh for Android">
+<meta property="og:description" content="Free, ad-free, fully offline. A chai-sized UPI tip is always welcome.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="support/icon.png">
 <link rel="icon" href="support/icon.png">
+<link rel="apple-touch-icon" href="support/icon.png">
+<link rel="preload" as="image" href="support/upi-qr-49.png">
+<link rel="preload" as="image" href="support/upi-qr-99.png">
+<link rel="preload" as="image" href="support/upi-qr-199.png">
 <style>
   :root {
-    --bg: #0B0B10;
-    --surface: #15151D;
-    --surface-2: #1E1E28;
-    --text: #EDEAF4;
-    --muted: #A8A4B8;
-    --accent: #C6BEFF;
-    --accent-strong: #6C5CE7;
-    --accent-ink: #17103F;
-    --radius: 28px;
+    --bg: #07070B;
+    --card-a: #191826;
+    --card-b: #101019;
+    --surface: #1E1D2B;
+    --surface-soft: rgba(255, 255, 255, 0.05);
+    --line: rgba(197, 185, 255, 0.16);
+    --text: #F3F0FB;
+    --muted: #A9A3BE;
+    --accent: #C3B2FF;
+    --accent-2: #7C6BFF;
+    --mint: #7BE8C8;
+    --ink: #14103A;
+    --radius: 32px;
   }
+
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; }
+
   body {
-    background:
-      radial-gradient(1100px 520px at 50% -180px, rgba(108, 92, 231, 0.38), transparent 70%),
-      var(--bg);
+    min-height: 100svh;
+    padding: 34px 16px 44px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    background: var(--bg);
     color: var(--text);
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
-    line-height: 1.5;
+    line-height: 1.55;
     -webkit-font-smoothing: antialiased;
-    min-height: 100svh;
-    display: flex;
-    justify-content: center;
-    padding: 32px 16px 48px;
+    position: relative;
+    overflow-x: hidden;
   }
+
+  /* soft aurora glow behind the card */
+  body::before,
+  body::after {
+    content: "";
+    position: fixed;
+    width: 460px;
+    height: 460px;
+    border-radius: 50%;
+    filter: blur(90px);
+    opacity: 0.55;
+    pointer-events: none;
+    z-index: 0;
+  }
+  body::before {
+    top: -190px;
+    left: -120px;
+    background: radial-gradient(circle, #6C5CE7, transparent 68%);
+  }
+  body::after {
+    bottom: -220px;
+    right: -140px;
+    background: radial-gradient(circle, #1FA98A, transparent 70%);
+    opacity: 0.35;
+  }
+
   main {
+    position: relative;
+    z-index: 1;
     width: 100%;
-    max-width: 460px;
-    background: var(--surface);
-    border: 1px solid rgba(198, 190, 255, 0.12);
+    max-width: 452px;
+    padding: 26px 20px 22px;
     border-radius: var(--radius);
-    padding: 28px 22px 24px;
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    border: 1px solid var(--line);
+    background:
+      linear-gradient(165deg, rgba(255, 255, 255, 0.07), transparent 42%),
+      linear-gradient(180deg, var(--card-a), var(--card-b));
+    box-shadow:
+      0 30px 70px rgba(0, 0, 0, 0.55),
+      inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    animation: rise 520ms cubic-bezier(0.2, 0.9, 0.25, 1) both;
   }
-  .head { display: flex; gap: 14px; align-items: center; }
-  .head img {
-    width: 56px; height: 56px;
-    border-radius: 18px;
-    background: #3D3F3F;
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(14px) scale(0.99); }
+    to { opacity: 1; transform: none; }
+  }
+
+  .hero { display: flex; align-items: center; gap: 14px; }
+  .hero .icon-wrap {
+    position: relative;
     flex: none;
+    width: 62px;
+    height: 62px;
   }
-  h1 {
-    font-size: 1.4rem;
-    line-height: 1.2;
+  .hero .icon-wrap::after {
+    content: "";
+    position: absolute;
+    inset: -6px;
+    border-radius: 24px;
+    background: radial-gradient(circle at 30% 20%, rgba(195, 178, 255, 0.55), transparent 70%);
+    filter: blur(8px);
+    z-index: -1;
+  }
+  .hero img {
+    width: 62px;
+    height: 62px;
+    border-radius: 20px;
+    display: block;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+  }
+  .hero h1 {
     margin: 0;
-    letter-spacing: -0.01em;
+    font-size: 1.22rem;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+    font-weight: 700;
   }
-  .head p { margin: 2px 0 0; color: var(--muted); font-size: 0.85rem; }
-  .lede {
-    margin: 18px 0 22px;
-    font-size: 0.98rem;
-    color: var(--text);
+  .hero .by {
+    margin: 4px 0 0;
+    font-size: 0.82rem;
+    color: var(--muted);
   }
-  .lede strong { color: var(--accent); font-weight: 600; }
+
+  .badges { display: flex; flex-wrap: wrap; gap: 6px; margin: 18px 0 16px; }
+  .badge {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    padding: 5px 11px;
+    border-radius: 999px;
+    color: var(--accent);
+    background: rgba(195, 178, 255, 0.11);
+    border: 1px solid rgba(195, 178, 255, 0.18);
+  }
+  .badge.mint { color: var(--mint); background: rgba(123, 232, 200, 0.09); border-color: rgba(123, 232, 200, 0.2); }
+
+  h2 {
+    margin: 0 0 6px;
+    font-size: 1.55rem;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    font-weight: 750;
+    background: linear-gradient(100deg, #FFFFFF 10%, var(--accent) 58%, var(--mint) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .lede { margin: 0 0 22px; color: var(--muted); font-size: 0.94rem; }
 
   .label {
-    font-size: 0.78rem;
-    letter-spacing: 0.08em;
+    margin: 0 0 9px;
+    font-size: 0.72rem;
+    letter-spacing: 0.11em;
     text-transform: uppercase;
     color: var(--muted);
-    margin: 0 0 8px;
+    font-weight: 600;
   }
 
-  .amounts { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+  .amounts {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 20px;
+  }
   .amounts button {
-    flex: 1 1 0;
-    min-width: 72px;
-    min-height: 48px;
-    padding: 0 12px;
-    border-radius: 999px;
-    border: 1px solid rgba(198, 190, 255, 0.18);
-    background: var(--surface-2);
+    min-height: 50px;
+    padding: 0 6px;
+    border-radius: 16px;
+    border: 1px solid var(--line);
+    background: var(--surface-soft);
     color: var(--text);
     font: inherit;
-    font-weight: 600;
+    font-weight: 650;
+    font-size: 0.92rem;
     cursor: pointer;
-    transition: background 160ms ease, color 160ms ease, border-color 160ms ease;
+    transition: transform 160ms ease, background 160ms ease, color 160ms ease, border-color 160ms ease;
   }
+  .amounts button:hover { transform: translateY(-1px); }
   .amounts button[aria-pressed="true"] {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: var(--accent-ink);
-  }
-  .amounts button:focus-visible,
-  .pay:focus-visible,
-  .copy:focus-visible,
-  a:focus-visible {
-    outline: 3px solid var(--accent);
-    outline-offset: 3px;
+    background: linear-gradient(140deg, #D8CCFF, var(--accent));
+    border-color: transparent;
+    color: var(--ink);
+    box-shadow: 0 8px 20px rgba(124, 107, 255, 0.35);
   }
 
-  .qr {
+  .qr-card {
     display: flex;
-    justify-content: center;
-    margin: 0 0 20px;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 16px;
+    margin-bottom: 16px;
+    border-radius: 26px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02));
+    border: 1px solid var(--line);
   }
-  .qr img {
-    width: 220px;
-    height: 220px;
-    background: #fff;
+  .qr-card img {
+    width: 214px;
+    height: 214px;
     padding: 12px;
-    border-radius: 24px;
-    image-rendering: pixelated;
+    border-radius: 22px;
+    background: #fff;
+    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.4);
   }
+  .qr-card .cap { font-size: 0.8rem; color: var(--muted); }
 
   .idrow {
     display: flex;
     align-items: center;
     gap: 10px;
-    background: var(--surface-2);
-    border: 1px solid rgba(198, 190, 255, 0.14);
+    padding: 7px 7px 7px 16px;
+    margin-bottom: 12px;
     border-radius: 18px;
-    padding: 8px 8px 8px 16px;
-    margin-bottom: 14px;
+    background: var(--surface-soft);
+    border: 1px solid var(--line);
   }
   .idrow code {
     flex: 1;
+    min-width: 0;
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 1rem;
+    font-size: 0.98rem;
+    letter-spacing: 0.01em;
     overflow: hidden;
     text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .copy {
+    flex: none;
     min-height: 44px;
-    padding: 0 18px;
-    border-radius: 14px;
+    padding: 0 16px;
     border: 0;
-    background: rgba(198, 190, 255, 0.16);
+    border-radius: 14px;
+    background: rgba(195, 178, 255, 0.18);
     color: var(--accent);
     font: inherit;
-    font-weight: 600;
+    font-weight: 650;
     cursor: pointer;
-    flex: none;
+    transition: background 160ms ease;
   }
+  .copy:hover { background: rgba(195, 178, 255, 0.28); }
 
   .pay {
     display: flex;
     align-items: center;
     justify-content: center;
-    min-height: 56px;
+    gap: 10px;
+    min-height: 58px;
     border-radius: 999px;
-    background: linear-gradient(135deg, #7B6CF6, var(--accent-strong));
+    background: linear-gradient(120deg, #8C79FF, var(--accent-2) 55%, #6B5AE8);
     color: #fff;
-    font-weight: 700;
+    font-weight: 750;
     font-size: 1.02rem;
+    letter-spacing: 0.01em;
     text-decoration: none;
-    margin-bottom: 12px;
+    box-shadow: 0 16px 34px rgba(108, 92, 231, 0.4);
+    transition: transform 160ms ease, box-shadow 160ms ease;
   }
-  .hint { margin: 0 0 22px; color: var(--muted); font-size: 0.85rem; }
+  .pay:hover { transform: translateY(-1px); box-shadow: 0 20px 40px rgba(108, 92, 231, 0.48); }
+  .pay svg { width: 20px; height: 20px; }
 
-  .safety {
-    margin: 0 0 20px;
-    padding: 14px 16px;
-    border-radius: 18px;
-    background: rgba(198, 190, 255, 0.07);
-    border: 1px solid rgba(198, 190, 255, 0.12);
-    color: var(--muted);
+  .pay-note {
+    margin: 12px 0 20px;
+    text-align: center;
     font-size: 0.82rem;
+    color: var(--muted);
   }
-  .safety strong { color: var(--text); }
 
   footer {
-    border-top: 1px solid rgba(198, 190, 255, 0.12);
-    padding-top: 16px;
     display: flex;
-    gap: 16px;
     flex-wrap: wrap;
-    font-size: 0.86rem;
+    gap: 8px 18px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+    font-size: 0.84rem;
   }
   footer a { color: var(--accent); text-decoration: none; }
   footer a:hover { text-decoration: underline; }
+
+  button:focus-visible, a:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 3px;
+  }
 
   .sr {
     position: absolute;
@@ -188,62 +299,70 @@
     clip: rect(0 0 0 0);
     white-space: nowrap;
   }
+
+  @media (max-width: 360px) {
+    .amounts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    h2 { font-size: 1.4rem; }
+  }
   @media (prefers-reduced-motion: reduce) {
-    * { transition: none !important; }
+    *, *::before, *::after {
+      animation: none !important;
+      transition: none !important;
+    }
   }
 </style>
 </head>
 <body>
 <main>
-  <div class="head">
-    <img src="support/icon.png" alt="">
+  <header class="hero">
+    <span class="icon-wrap"><img src="support/icon.png" alt="Squoosh app icon"></span>
     <div>
-      <h1>Support Squoosh for Android</h1>
-      <p>by Nazakat</p>
+      <h1>Squoosh for Android</h1>
+      <p class="by">by Nazakat · it's free, it stays free</p>
     </div>
+  </header>
+
+  <div class="badges">
+    <span class="badge">No ads</span>
+    <span class="badge">No tracking</span>
+    <span class="badge mint">100% on-device</span>
   </div>
 
+  <h2>Say thanks with a chai</h2>
   <p class="lede">
-    The app is <strong>free, ad-free and fully offline</strong> — no accounts, no
-    tracking, not even the internet permission. If it saved you some megabytes,
-    a thank-you over UPI is always welcome.
+    If this app saved you a few megabytes, you can send a small tip over UPI.
+    Any amount, or none at all — both are perfectly fine.
   </p>
 
-  <p class="label" id="amount-label">Amount</p>
+  <p class="label" id="amount-label">Pick an amount</p>
   <div class="amounts" role="group" aria-labelledby="amount-label">
     <button type="button" data-amount="0" aria-pressed="true">Any</button>
-    <button type="button" data-amount="50" aria-pressed="false">₹50</button>
-    <button type="button" data-amount="100" aria-pressed="false">₹100</button>
-    <button type="button" data-amount="250" aria-pressed="false">₹250</button>
+    <button type="button" data-amount="49" aria-pressed="false">₹49</button>
+    <button type="button" data-amount="99" aria-pressed="false">₹99</button>
+    <button type="button" data-amount="199" aria-pressed="false">₹199</button>
   </div>
 
-  <div class="qr">
-    <img src="support/upi-qr.png" alt="UPI QR code that pays nazaqat@fam">
+  <div class="qr-card">
+    <img id="qr" src="support/upi-qr.png" alt="UPI QR code for nazaqat@fam">
+    <span class="cap" id="qr-cap">Scan with any UPI app</span>
   </div>
 
   <div class="idrow">
     <code id="upi">nazaqat@fam</code>
-    <button class="copy" id="copy" type="button">Copy</button>
+    <button class="copy" id="copy" type="button">Copy ID</button>
   </div>
 
   <a class="pay" id="pay" href="upi://pay?pa=nazaqat%40fam&amp;pn=Nazakat&amp;cu=INR">
-    Open UPI app
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M4 12.5 20 5l-3.4 14.2-4.6-4-2.6 3.1-.4-4.6L4 12.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+    </svg>
+    Open UPI app &amp; pay
   </a>
-
-  <p class="hint">
-    Works with Google Pay, PhonePe, Paytm, FamPay and other UPI apps. On a
-    computer, scan the QR with your phone instead.
-  </p>
-
-  <p class="safety">
-    <strong>Straight to the UPI ID above</strong> — GitHub never touches the
-    money. Never approve a UPI <em>collect request</em> you did not start, and
-    never share an OTP with anyone, including someone offering a “refund”.
-  </p>
+  <p class="pay-note">Google Pay, PhonePe, Paytm, FamPay — whatever you already use.</p>
 
   <footer>
     <a href="https://github.com/Nazatric/squoosh.android">Source code</a>
-    <a href="https://github.com/Nazatric/squoosh.android/releases/latest">Download the app</a>
+    <a href="https://github.com/Nazatric/squoosh.android/releases/latest">Download</a>
     <a href="https://github.com/Nazatric/squoosh.android/blob/dev/README_ANDROID.md">Docs</a>
   </footer>
 
@@ -254,42 +373,67 @@
   (function () {
     var UPI_ID = "nazaqat@fam";
     var NAME = "Nazakat";
-    var base = "upi://pay?pa=" + encodeURIComponent(UPI_ID) + "&pn=" + encodeURIComponent(NAME) + "&cu=INR";
+    var BASE = "upi://pay?pa=" + encodeURIComponent(UPI_ID) +
+               "&pn=" + encodeURIComponent(NAME) + "&cu=INR";
+
     var pay = document.getElementById("pay");
+    var qr = document.getElementById("qr");
+    var caption = document.getElementById("qr-cap");
     var buttons = Array.prototype.slice.call(document.querySelectorAll(".amounts button"));
+    var copyButton = document.getElementById("copy");
     var status = document.getElementById("status");
 
-    function select(button) {
-      buttons.forEach(function (b) { b.setAttribute("aria-pressed", String(b === button)); });
-      var amount = button.getAttribute("data-amount");
-      pay.href = Number(amount) > 0 ? base + "&am=" + amount : base;
+    function rupees(amount) {
+      return "₹" + Number(amount).toLocaleString("en-IN");
     }
+
+    function select(button) {
+      var amount = Number(button.getAttribute("data-amount"));
+      buttons.forEach(function (b) {
+        b.setAttribute("aria-pressed", String(b === button));
+      });
+      pay.href = amount > 0 ? BASE + "&am=" + amount + "&tn=Squoosh%20Android%20tip" : BASE;
+      qr.src = amount > 0 ? "support/upi-qr-" + amount + ".png" : "support/upi-qr.png";
+      qr.alt = amount > 0
+        ? "UPI QR code for " + UPI_ID + " with " + rupees(amount) + " filled in"
+        : "UPI QR code for " + UPI_ID;
+      caption.textContent = amount > 0
+        ? "Scan with any UPI app · " + amount + " will be filled in"
+        : "Scan with any UPI app";
+    }
+
     buttons.forEach(function (button) {
       button.addEventListener("click", function () { select(button); });
     });
 
-    document.getElementById("copy").addEventListener("click", function () {
-      var done = function () {
-        status.textContent = "UPI ID copied";
-        var button = document.getElementById("copy");
-        button.textContent = "Copied";
-        setTimeout(function () { button.textContent = "Copy"; }, 1600);
-      };
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(UPI_ID).then(done, fallback);
-      } else {
-        fallback();
+    function copyDone() {
+      status.textContent = "UPI ID copied to the clipboard";
+      copyButton.textContent = "Copied";
+      setTimeout(function () { copyButton.textContent = "Copy ID"; }, 1700);
+    }
+
+    function copyFallback() {
+      var field = document.createElement("input");
+      field.value = UPI_ID;
+      field.setAttribute("readonly", "");
+      field.style.position = "fixed";
+      field.style.opacity = "0";
+      document.body.appendChild(field);
+      field.select();
+      try {
+        document.execCommand("copy");
+        copyDone();
+      } catch (error) {
+        status.textContent = "Copy failed. The UPI ID is " + UPI_ID;
       }
-      function fallback() {
-        var input = document.createElement("input");
-        input.value = UPI_ID;
-        input.setAttribute("readonly", "");
-        input.style.position = "fixed";
-        input.style.opacity = "0";
-        document.body.appendChild(input);
-        input.select();
-        try { document.execCommand("copy"); done(); } catch (e) { status.textContent = "Copy failed — the ID is " + UPI_ID; }
-        document.body.removeChild(input);
+      document.body.removeChild(field);
+    }
+
+    copyButton.addEventListener("click", function () {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(UPI_ID).then(copyDone, copyFallback);
+      } else {
+        copyFallback();
       }
     });
   })();
