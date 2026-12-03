@@ -149,7 +149,7 @@ If it saved you some megabytes, a chai-sized UPI tip is lovely — and completel
 optional.
 
 **[Open the donate page →](https://nazatric.github.io/squoosh.android/)**
-&nbsp;·&nbsp; UPI ID `nazaqat@fam`
+&nbsp;·&nbsp; <img src="docs/support/fampay.png" alt="FamPay" width="18" height="18" align="absmiddle"> UPI ID `nazaqat@fam` (FamPay — any UPI app can pay it)
 
 <img src="docs/support/upi-qr.png" alt="UPI QR code for nazaqat@fam" width="200">
 

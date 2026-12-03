@@ -9,7 +9,8 @@
 ### Support
 
 The Android port is free, ad-free and fully offline. If it saved you some
-megabytes, a thank-you over UPI is always welcome: **`nazaqat@fam`** —
+megabytes, a thank-you over UPI is always welcome:
+<img src="docs/support/fampay.png" alt="FamPay" width="16" height="16" align="absmiddle"> **`nazaqat@fam`** —
 [donate page](https://nazatric.github.io/squoosh.android/) ·
 [QR and details](README_ANDROID.md#support-this-project).
 
