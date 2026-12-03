@@ -2,6 +2,10 @@
 
 [Squoosh] is an image compression web app that reduces image sizes through numerous formats.
 
+> **Android app:** this repository also carries a native Kotlin + Jetpack Compose
+> port of Squoosh — see [README_ANDROID.md](README_ANDROID.md). It is free and
+> offline; if it helped you, you can [support it](README_ANDROID.md#support-this-project).
+
 # Privacy
 
 Squoosh does not send your image to a server. All image compression processes locally.

@@ -23,6 +23,9 @@ a ~7 MB native library per architecture:
 Install the APK directly on your phone (allow "Install unknown apps" for
 your browser/files app). Requires Android 8.0+ (API 26+).
 
+The app is free, offline and ad-free. If you want to say thanks, there is a
+[UPI link](#support-this-project) at the bottom of this page — always optional.
+
 Current version: **1.0.0 — the first stable release**. The 1.1–1.3 builds were
 previews of the same app; 1.0.0 rolls them up, restores JPEG XL and adds the app
 settings screen. It keeps a higher `versionCode`, so it installs straight over
@@ -138,6 +141,32 @@ QoL extras the web app doesn't have:
   true-black surfaces and Material You colours.
 - **App settings** persist across launches (SharedPreferences — no extra
   dependency, no startup cost).
+
+## Support this project
+
+Squoosh for Android is free, has no ads, no telemetry and no network permission.
+If it saved you some megabytes and you feel like saying thanks, you can send a
+little over UPI (India):
+
+**UPI ID:** `nazaqat@fam`
+
+<img src="docs/support/upi-qr.png" alt="UPI QR code for nazaqat@fam" width="220">
+
+Scan the QR with any UPI app (GPay, PhonePe, Paytm, FamPay, …) or type the ID
+into the app's "pay to UPI ID" field. Any amount, one time, no strings.
+
+Two honest notes:
+
+- Being public, a UPI ID can attract **collect-request scams** (a request that
+  asks *you* to approve a payment). Only send/receive what you started, and
+  never approve a collect request or share an OTP with anyone, including
+  someone claiming to "refund" a donation.
+- GitHub's own Sponsor button has no UPI platform, so it points here
+  (`.github/FUNDING.yml` → `custom`); the button is a shortcut to this section,
+  not a payment processor.
+
+Donations don't buy priority support — the app stays fully offline, and the
+whole source stays in this repository.
 
 ## Fully offline
 
