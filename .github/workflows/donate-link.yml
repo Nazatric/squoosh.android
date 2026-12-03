@@ -1,0 +1,54 @@
+name: Donate link
+
+# The Sponsor sidebar prints custom funding entries as the raw URL, so a long
+# github.com/.../blob/... path looks ugly. Once GitHub Pages is enabled (repo
+# Settings -> Pages -> Deploy from a branch -> dev / docs) the donate page is
+# live at a short address; this job then points the sponsor button at it, so
+# nobody has to remember to do it by hand.
+on:
+  page_build:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: donate-link
+  cancel-in-progress: true
+
+jobs:
+  shorten:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: dev
+
+      - name: Point the sponsor button at the donate page
+        run: |
+          set -euo pipefail
+          SHORT="https://nazatric.github.io/squoosh.android/"
+          if [ "${{ github.event_name }}" = "page_build" ] && [ "${{ github.event.build.status }}" != "built" ]; then
+            echo "Pages build was not successful; leaving the link alone."
+            exit 0
+          fi
+          if ! curl -fsS -o /dev/null --retry 3 --retry-delay 5 "$SHORT"; then
+            echo "Donate page is not reachable yet; will retry on the next Pages build."
+            exit 0
+          fi
+          if grep -q "README_ANDROID.md#support-this-project" .github/FUNDING.yml; then
+            {
+              echo '# GitHub has no UPI funding platform, and `custom` entries must be'
+              echo '# http(s) links. This one opens the donate page (UPI QR, copyable ID,'
+              echo '# amount picks) served from docs/ by GitHub Pages - short enough to'
+              echo '# read in the sidebar, unlike a github.com/.../blob/... path.'
+              echo 'custom: ["https://nazatric.github.io/squoosh.android/"]'
+            } > .github/FUNDING.yml
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add .github/FUNDING.yml
+            git commit -m "Support button: use the short donate page URL now that Pages is live"
+            git push origin HEAD:dev
+          else
+            echo "FUNDING.yml already points somewhere short; nothing to do."
+          fi
