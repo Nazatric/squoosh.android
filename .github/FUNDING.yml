@@ -1,0 +1,5 @@
+# GitHub's sponsor button has no UPI option, and `custom` entries must be
+# http(s) links — a bare UPI ID (or a upi:// deep link) is rejected/rendered
+# as a dead link. So the Sponsor button points at the support section of the
+# Android README, which shows the UPI ID and a scannable QR code.
+custom: ["https://github.com/Nazatric/squoosh.android/blob/dev/README_ANDROID.md#support-this-project"]
